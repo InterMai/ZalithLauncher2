@@ -18,7 +18,9 @@
     android:height="24dp"
     android:viewportWidth="960"
     android:viewportHeight="960">
-  <path
-      android:pathData="M459,579 L314,434q-3,-3 -4.5,-6.5T308,420q0,-8 5.5,-14t14.5,-6h304q9,0 14.5,6t5.5,14q0,2 -6,14L501,579q-5,5 -10,7t-11,2q-6,0 -11,-2t-10,-7Z"
-      android:fillColor="#1f1f1f"/>
+    <group android:translateY="960">
+        <path
+            android:fillColor="#1f1f1f"
+            android:pathData="M464-376 306-533q-2-2-3.5-4.76-1.5-2.77-1.5-5.92 0-6.32 4.13-10.82 4.12-4.5 10.87-4.5h328q6.75 0 10.88 4.64 4.12 4.63 4.12 10.81 0 1.55-5 10.55L496-376q-3 3-7.06 5t-8.94 2q-4.87 0-8.94-2-4.06-2-7.06-5Z" />
+    </group>
 </vector>

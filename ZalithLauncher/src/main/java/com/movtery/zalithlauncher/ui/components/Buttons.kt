@@ -39,7 +39,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonElevation
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -224,6 +223,7 @@ fun BaseIconTextButton(
 ) {
     Row(
         modifier = modifier
+            .pressScale(enabled)
             .clip(shape = shape)
             .combinedClickable(enabled = enabled, onClick = onClick, onLongClick = onLongClick)
             .padding(PaddingValues(horizontal = 8.dp, vertical = 4.dp))
@@ -252,6 +252,7 @@ fun TouchableButton(
         color = ButtonDefaults.buttonColors().containerColor,
         contentColor = ButtonDefaults.buttonColors().contentColor,
         modifier = modifier
+            .pressScale()
             .semantics { role = Role.Button }
             .pointerInput(Unit) {
                 awaitEachGesture {

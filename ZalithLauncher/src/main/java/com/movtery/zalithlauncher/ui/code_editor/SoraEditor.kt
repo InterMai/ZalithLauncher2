@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.code_editor
 
+import com.movtery.zalithlauncher.ui.components.pressScale
 import android.graphics.Typeface
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -99,7 +100,8 @@ fun SoraEditor(
                 floatingActionButton()
             } else if (!isReadOnly && state is EditorState.Success) {
                 FloatingActionButton(
-                    onClick = onSaveClick
+                    onClick = onSaveClick,
+                    modifier = Modifier.pressScale()
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_save_filled),

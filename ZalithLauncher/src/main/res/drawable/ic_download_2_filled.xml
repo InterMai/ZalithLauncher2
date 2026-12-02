@@ -18,7 +18,9 @@
     android:height="24dp"
     android:viewportWidth="960"
     android:viewportHeight="960">
-  <path
-      android:pathData="M160,880v-80h640v80L160,880ZM480,720L200,360h160v-280h240v280h160L480,720Z"
-      android:fillColor="#1f1f1f"/>
+    <group android:translateY="960">
+        <path
+            android:fillColor="#1f1f1f"
+            android:pathData="M190-140h580q13 0 21.5 8.5T800-110q0 13-8.5 21.5T770-80H190q-13 0-21.5-8.5T160-110q0-13 8.5-21.5T190-140Zm276-121.5q-6-2.5-11-8.5L237-552q-11-15-3.5-31.5T260-600h99v-250q0-13 8.5-21.5T389-880h180q13 0 21.5 8.5T599-850v250h100q19 0 26.5 16.5T722-552L503-270q-5 6-11 8.5t-13 2.5q-7 0-13-2.5Z" />
+    </group>
 </vector>
