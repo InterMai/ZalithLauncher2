@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.activities
 
+import com.movtery.zalithlauncher.setting.RendererSettings
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.net.Uri
@@ -801,8 +802,21 @@ class MainActivity : BaseAppCompatActivity() {
         return uri != null
     }
 
+    /** Same policy as the game screen: highest refresh rate at the current resolution */
+    private fun requestMaxRefreshRate() {
+        if (!RendererSettings.requestMaxRefreshRate.getValue()) return
+        @Suppress("DEPRECATION")
+        val display = windowManager.defaultDisplay ?: return
+        val current = display.mode
+        val best = display.supportedModes
+            .filter { it.physicalWidth == current.physicalWidth && it.physicalHeight == current.physicalHeight }
+            .maxByOrNull { it.refreshRate } ?: return
+        window.attributes = window.attributes.apply { preferredDisplayModeId = best.modeId }
+    }
+
     override fun onResume() {
         super.onResume()
+        requestMaxRefreshRate()
         ControlManager.checkDefaultAndRefresh(this@MainActivity)
     }
 

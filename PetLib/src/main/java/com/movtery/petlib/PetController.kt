@@ -43,7 +43,7 @@ private const val SURFACE_FAILURE_LIMIT = 10
 /**
  * 帧间隔下限
  */
-private const val MIN_FRAME_INTERVAL_NANOS = 1_000_000_000L / 60L * 9L / 10L
+private const val MIN_FRAME_INTERVAL_NANOS = 1_000_000_000L / 90L * 9L / 10L
 
 /** 归一化到 (-π, π]，供最短路径回正 */
 private fun wrapPi(angle: Float): Float {

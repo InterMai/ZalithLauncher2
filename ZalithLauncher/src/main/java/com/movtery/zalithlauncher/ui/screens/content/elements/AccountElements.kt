@@ -18,6 +18,10 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.elements
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.border
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -1438,9 +1442,17 @@ fun ChangeSkinDialog(
         }
     }
 
+    // offline accounts: the cape picked from the bundled gallery
+    var localCape by remember {
+        mutableStateOf(account.getCapeFile().takeIf { account.isLocalAccount() && it.exists() }?.readBytes())
+    }
+
     // 加载披风
-    val previewCape by produceState<ByteArray?>(null, currentCapeToLoad, availableCapes) {
-        if (!account.isMicrosoftAccount()) return@produceState
+    val previewCape by produceState<ByteArray?>(null, currentCapeToLoad, availableCapes, localCape) {
+        if (!account.isMicrosoftAccount()) {
+            value = localCape
+            return@produceState
+        }
 
         value = withContext(Dispatchers.IO) {
             if (currentCapeToLoad != EmptyCape) {
@@ -1655,6 +1667,21 @@ fun ChangeSkinDialog(
                                 )
                             }
 
+                            if (account.isLocalAccount()) {
+                                LocalCapeGallery(
+                                    selected = localCape,
+                                    onSelect = { bytes ->
+                                        val file = account.getCapeFile()
+                                        if (bytes == null) file.delete() else {
+                                            file.parentFile?.mkdirs()
+                                            file.writeBytes(bytes)
+                                        }
+                                        localCape = bytes
+                                        AccountsManager.refreshWardrobe()
+                                    }
+                                )
+                            }
+
                             //离线账号重置皮肤
                             if (account.isLocalAccount() && account.hasSkinFile && skinState != ChangeSkin.ResetSkin) {
                                 InfoLayoutTextItem(
@@ -1746,6 +1773,65 @@ fun ChangeSkinDialog(
                 showCapeSelector = false
             }
         )
+    }
+}
+
+/** Bundled capes, applied on tap; null means no cape */
+@Composable
+private fun LocalCapeGallery(
+    selected: ByteArray?,
+    onSelect: (ByteArray?) -> Unit,
+) {
+    val assets = LocalContext.current.assets
+    val capes = remember {
+        assets.list("capes").orEmpty().map { name -> assets.open("capes/$name").use { it.readBytes() } }
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = stringResource(R.string.account_cape_gallery),
+            style = MaterialTheme.typography.bodyMedium
+        )
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            (listOf<ByteArray?>(null) + capes).forEach { bytes ->
+                val isSelected = bytes.contentEquals(selected)
+                // front face of the cape texture
+                val front = remember(bytes) {
+                    bytes?.let {
+                        Bitmap.createBitmap(BitmapFactory.decodeByteArray(it, 0, it.size), 1, 1, 10, 16).asImageBitmap()
+                    }
+                }
+                Box(
+                    modifier = Modifier
+                        .size(width = 40.dp, height = 60.dp)
+                        .border(
+                            width = 2.dp,
+                            color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                            shape = MaterialTheme.shapes.small
+                        )
+                        .selectable(selected = isSelected, role = Role.RadioButton) { onSelect(bytes) }
+                        .padding(4.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (front != null) {
+                        Image(
+                            modifier = Modifier.fillMaxSize(),
+                            bitmap = front,
+                            filterQuality = FilterQuality.None,
+                            contentDescription = null
+                        )
+                    } else {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_block_outlined),
+                            contentDescription = stringResource(R.string.cape_name_none)
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 

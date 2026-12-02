@@ -1067,6 +1067,10 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
         availableSurfaceTexture = surface
 
         val nativeSurface = Surface(surface)
+        // tell the compositor the game wants the full rate, not only the window
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && requestedRefreshRate > 0f) {
+            nativeSurface.setFrameRate(requestedRefreshRate, Surface.FRAME_RATE_COMPATIBILITY_DEFAULT)
+        }
         SdlBridge.prepareSurface(this, nativeSurface, gameTextureView?.parent as? ViewGroup, surface)
 
         val layout = vmViewModel.currentLayout
