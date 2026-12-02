@@ -1,6 +1,11 @@
 package com.movtery.zalithlauncher.ui.components
 
-import androidx.compose.animation.core.animateFloatAsState
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -13,12 +18,8 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonElevation
 import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.Shape
@@ -31,24 +32,25 @@ import androidx.compose.material3.OutlinedButton as M3OutlinedButton
 import androidx.compose.material3.TextButton as M3TextButton
 
 /** Shrinks while touched. Only observes the pointer, so clicks and scrolling are unaffected. */
-fun Modifier.pressScale(enabled: Boolean = true): Modifier = composed {
-    var pressed by remember { mutableStateOf(false) }
-    val scale = animateFloatAsState(
-        targetValue = if (pressed && enabled) 0.92f else 1f,
-        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-        label = "PressScale"
-    )
+fun Modifier.pressScale(enabled: Boolean = true, pressedScale: Float = 0.88f): Modifier = composed {
+    val scale = remember { Animatable(1f) }
+    val scope = rememberCoroutineScope()
     graphicsLayer {
         scaleX = scale.value
         scaleY = scale.value
-    }.pointerInput(Unit) {
+    }.pointerInput(enabled) {
+        if (!enabled) return@pointerInput
         awaitEachGesture {
             awaitFirstDown(requireUnconsumed = false)
-            pressed = true
+            val shrink = scope.launch { scale.animateTo(pressedScale, tween(90)) }
             try {
                 waitForUpOrCancellation()
             } finally {
-                pressed = false
+                // a quick tap lifts before the shrink is visible, so let it finish before bouncing back
+                scope.launch {
+                    shrink.join()
+                    scale.animateTo(1f, spring(dampingRatio = 0.4f, stiffness = Spring.StiffnessMediumLow))
+                }
             }
         }
     }

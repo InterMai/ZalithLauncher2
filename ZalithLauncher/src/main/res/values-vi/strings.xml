@@ -53,13 +53,6 @@
     <string name="launcher_version_debug_warning">Bạn đang xài bản %s thử nghiệm đấy! Nó không ổn định lắm đâu, chỉ để ngắm nghía với test thôi, đừng xài lâu dài nhé. Nếu thấy lỗi, vô GitHub báo bọn mình xử lý.</string>
     <string name="launcher_version_debug_warning_cant_close">Cảnh báo này cố định, không tắt được :P</string>
     <string name="theme_color_dynamic">Màu Monet (Android 12+)</string>
-    <string name="theme_color_embermire">Rận Ender</string>
-    <string name="theme_color_velvet_rose">Xám hồng</string>
-    <string name="theme_color_mistwave">Xanh sương mù</string>
-    <string name="theme_color_glacier">Băng tuyết</string>
-    <string name="theme_color_verdant_field">Xanh lá chuối</string>
-    <string name="theme_color_urban_ash">Xám lạnh</string>
-    <string name="theme_color_verdant_dawn">Xám xanh</string>
     <string name="theme_color_picker_title">Tùy chọn màu</string>
     <string name="crash_launcher_title">%s đã gặp một lỗi nghiêm trọng</string>
     <string name="crash_launcher_message">Ứng dụng đã bị đóng một cách bất ngờ. Những dòng nhật kí trò chơi phía dưới sẽ giúp các dev cải thiện app.</string>

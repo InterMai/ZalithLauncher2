@@ -18,26 +18,22 @@
 
 package com.movtery.zalithlauncher.ui.theme
 
-import androidx.compose.ui.graphics.Color
-
-data class ColorTheme(
-    val embermire: Color,
-    val velvetRose: Color,
-    val mistwave: Color,
-    val glacier: Color,
-    val verdantField: Color,
-    val urbanAsh: Color,
-    val verdantDawn: Color
-)
-
-enum class ColorThemeType {
+enum class ColorThemeType(val seed: Long = 0) {
     DYNAMIC,
-    EMBERMIRE,
-    VELVET_ROSE,
-    MISTWAVE,
-    GLACIER,
-    VERDANTFIELD,
-    URBAN_ASH,
-    VERDANT_DAWN,
+    RED(0xFFD32F2F),
+    BLUE(0xFF1E4FD8),
+    LIGHT_BLUE(0xFF29B6F6),
+    CYAN(0xFF00BCD4),
+    GREEN(0xFF2E7D32),
+    LIME(0xFFAEEA00),
+    YELLOW(0xFFFFD600),
+    ORANGE(0xFFF57C00),
+    PINK(0xFFF06292),
+    MAGENTA(0xFFE000E0),
+    PURPLE(0xFF7B1FA2),
+    LIGHT_GRAY(0xFFBDBDBD),
+    GRAY(0xFF757575),
+    BLACK(0xFF000000),
+    SUPER_BLACK(0xFF000000),
     CUSTOM
 }

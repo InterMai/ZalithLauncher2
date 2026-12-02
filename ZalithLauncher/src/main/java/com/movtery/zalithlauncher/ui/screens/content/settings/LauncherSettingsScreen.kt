@@ -162,74 +162,91 @@ fun LauncherSettingsScreen(
                         updateOperation = { customColorOperation = it }
                     )
 
-                    EnumSettingsCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        position = CardPosition.Top,
-                        unit = LauncherSettings.launcherColorTheme,
-                        title = stringResource(R.string.settings_launcher_color_theme_title),
-                        summary = stringResource(R.string.settings_launcher_color_theme_summary),
-                        entries = ColorThemeType.entries,
-                        getRadioEnable = { enum ->
-                            enum != ColorThemeType.DYNAMIC || Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-                        },
-                        getRadioText = { enum ->
-                            when (enum) {
-                                ColorThemeType.DYNAMIC -> stringResource(R.string.theme_color_dynamic)
-                                ColorThemeType.EMBERMIRE -> stringResource(R.string.theme_color_embermire)
-                                ColorThemeType.VELVET_ROSE -> stringResource(R.string.theme_color_velvet_rose)
-                                ColorThemeType.MISTWAVE -> stringResource(R.string.theme_color_mistwave)
-                                ColorThemeType.GLACIER -> stringResource(R.string.theme_color_glacier)
-                                ColorThemeType.VERDANTFIELD -> stringResource(R.string.theme_color_verdant_field)
-                                ColorThemeType.URBAN_ASH -> stringResource(R.string.theme_color_urban_ash)
-                                ColorThemeType.VERDANT_DAWN -> stringResource(R.string.theme_color_verdant_dawn)
-                                ColorThemeType.CUSTOM -> stringResource(R.string.generic_custom)
+                    // one joined card: no gaps, square inner corners
+                    Column {
+                        EnumSettingsCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            position = CardPosition.Top,
+                            innerShape = 0.dp,
+                            unit = LauncherSettings.launcherColorTheme,
+                            title = stringResource(R.string.settings_launcher_color_theme_title),
+                            summary = stringResource(R.string.settings_launcher_color_theme_summary),
+                            entries = ColorThemeType.entries,
+                            getRadioEnable = { enum ->
+                                enum != ColorThemeType.DYNAMIC || Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                            },
+                            getRadioText = { enum ->
+                                when (enum) {
+                                    ColorThemeType.DYNAMIC -> stringResource(R.string.theme_color_dynamic)
+                                    ColorThemeType.RED -> stringResource(R.string.theme_color_red)
+                                    ColorThemeType.BLUE -> stringResource(R.string.theme_color_blue)
+                                    ColorThemeType.LIGHT_BLUE -> stringResource(R.string.theme_color_light_blue)
+                                    ColorThemeType.CYAN -> stringResource(R.string.theme_color_cyan)
+                                    ColorThemeType.GREEN -> stringResource(R.string.theme_color_green)
+                                    ColorThemeType.LIME -> stringResource(R.string.theme_color_lime)
+                                    ColorThemeType.YELLOW -> stringResource(R.string.theme_color_yellow)
+                                    ColorThemeType.ORANGE -> stringResource(R.string.theme_color_orange)
+                                    ColorThemeType.PINK -> stringResource(R.string.theme_color_pink)
+                                    ColorThemeType.MAGENTA -> stringResource(R.string.theme_color_magenta)
+                                    ColorThemeType.PURPLE -> stringResource(R.string.theme_color_purple)
+                                    ColorThemeType.LIGHT_GRAY -> stringResource(R.string.theme_color_light_gray)
+                                    ColorThemeType.GRAY -> stringResource(R.string.theme_color_gray)
+                                    ColorThemeType.BLACK -> stringResource(R.string.theme_color_black)
+                                    ColorThemeType.SUPER_BLACK -> stringResource(R.string.theme_color_super_black)
+                                    ColorThemeType.CUSTOM -> stringResource(R.string.generic_custom)
+                                }
+                            },
+                            maxItemsInEachRow = 4,
+                            grid = true,
+                            onRadioClick = { enum ->
+                                if (enum == ColorThemeType.CUSTOM) customColorOperation = CustomColorOperation.Dialog
                             }
-                        },
-                        maxItemsInEachRow = 5,
-                        onRadioClick = { enum ->
-                            if (enum == ColorThemeType.CUSTOM) customColorOperation = CustomColorOperation.Dialog
-                        }
-                    )
+                        )
 
-                    ListSettingsCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        position = CardPosition.Middle,
-                        unit = LauncherSettings.launcherDarkMode,
-                        items = DarkMode.entries,
-                        title = stringResource(R.string.settings_launcher_dark_mode_title),
-                        getItemText = { stringResource(it.textRes) }
-                    )
+                        ListSettingsCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            position = CardPosition.Middle,
+                            innerShape = 0.dp,
+                            unit = LauncherSettings.launcherDarkMode,
+                            items = DarkMode.entries,
+                            title = stringResource(R.string.settings_launcher_dark_mode_title),
+                            getItemText = { stringResource(it.textRes) }
+                        )
 
-                    ListSettingsCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        position = CardPosition.Middle,
-                        unit = LauncherSettings.launcherLanguage,
-                        items = AppLanguage.entries,
-                        title = systemLocaleStringResource(R.string.settings_launcher_language),
-                        getItemText = {
-                            if (it == AppLanguage.FOLLOW_SYSTEM) systemLocaleStringResource(it.textRes)
-                            else stringResource(it.textRes)
-                        },
-                        onValueChange = {
-                            applyLanguage(it)
-                        }
-                    )
+                        ListSettingsCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            position = CardPosition.Middle,
+                            innerShape = 0.dp,
+                            unit = LauncherSettings.launcherLanguage,
+                            items = AppLanguage.entries,
+                            title = systemLocaleStringResource(R.string.settings_launcher_language),
+                            getItemText = {
+                                if (it == AppLanguage.FOLLOW_SYSTEM) systemLocaleStringResource(it.textRes)
+                                else stringResource(it.textRes)
+                            },
+                            onValueChange = {
+                                applyLanguage(it)
+                            }
+                        )
 
-                    SwitchSettingsCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        position = CardPosition.Middle,
-                        unit = LauncherSettings.launcherFestivalEffects,
-                        title = stringResource(R.string.settings_launcher_festivals_effects_title),
-                        summary = stringResource(R.string.settings_launcher_festivals_effects_summary)
-                    )
+                        SwitchSettingsCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            position = CardPosition.Middle,
+                            innerShape = 0.dp,
+                            unit = LauncherSettings.launcherFestivalEffects,
+                            title = stringResource(R.string.settings_launcher_festivals_effects_title),
+                            summary = stringResource(R.string.settings_launcher_festivals_effects_summary)
+                        )
 
-                    SwitchSettingsCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        position = CardPosition.Bottom,
-                        unit = LauncherSettings.launcherFullScreen,
-                        title = stringResource(R.string.settings_launcher_full_screen_title),
-                        summary = stringResource(R.string.settings_launcher_full_screen_summary)
-                    )
+                        SwitchSettingsCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            position = CardPosition.Bottom,
+                            innerShape = 0.dp,
+                            unit = LauncherSettings.launcherFullScreen,
+                            title = stringResource(R.string.settings_launcher_full_screen_title),
+                            summary = stringResource(R.string.settings_launcher_full_screen_summary)
+                        )
+                    }
                 }
             }
 

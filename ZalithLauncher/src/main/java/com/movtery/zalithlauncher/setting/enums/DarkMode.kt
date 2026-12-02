@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.setting.enums
 
+import com.movtery.zalithlauncher.ui.theme.ColorThemeType
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
@@ -44,6 +45,8 @@ enum class DarkMode(val textRes: Int) {
 @Composable
 fun isLauncherInDarkTheme(): Boolean {
     val value = LauncherSettings.launcherDarkMode.state
+    // Super Black is always dark, so status bar icons must match
+    if (LauncherSettings.launcherColorTheme.state == ColorThemeType.SUPER_BLACK) return true
     return key(value) {
         when (value) {
             DarkMode.Enable -> true

@@ -18,6 +18,8 @@
 
 package com.movtery.zalithlauncher.ui.screens.game
 
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -301,6 +303,17 @@ private class GameViewModel(
                     isMouse = key.startsWith("GLFW_MOUSE_", false),
                     isPressed = pressed
                 )
+                // T or / from an on-screen control opens chat: bring up the keyboard once the game releases the cursor
+                if (pressed &&
+                    (key == ControlEventKeycode.GLFW_KEY_T || key == ControlEventKeycode.GLFW_KEY_SLASH) &&
+                    ZLBridgeStates.cursorMode.value == CURSOR_DISABLED
+                ) {
+                    viewModelScope.launch(Dispatchers.Main) {
+                        withTimeoutOrNull(1500L.milliseconds) {
+                            ZLBridgeStates.cursorMode.first { it != CURSOR_DISABLED }
+                        }?.let { onChangeTextInputMode(TextInputMode.ENABLE) }
+                    }
+                }
             }
             ClickEvent.Type.LauncherEvent -> {
                 launcherEvent(

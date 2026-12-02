@@ -1154,8 +1154,9 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
                             )
                     )
                     .absoluteOffset {
-                        val area = inputArea ?: return@absoluteOffset IntOffset.Zero
                         val imeHeight = imeInsets.getBottom(this@absoluteOffset)
+                        // no input area (vanilla chat sits at the bottom edge): lift by the whole keyboard
+                        val area = inputArea ?: return@absoluteOffset IntOffset(0, -imeHeight)
                         val bottomDistance = screenSize.height - area.bottom
                         val bottomPadding = (imeHeight - bottomDistance).coerceAtLeast(0)
                         IntOffset(0, -bottomPadding)

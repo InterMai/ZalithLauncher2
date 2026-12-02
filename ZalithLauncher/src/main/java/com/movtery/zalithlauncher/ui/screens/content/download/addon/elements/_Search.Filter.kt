@@ -18,6 +18,8 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download.addon.elements
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
@@ -46,8 +48,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExposedDropdownMenu
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.Icon
 import com.movtery.zalithlauncher.ui.components.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -284,12 +284,7 @@ private fun <E> SuggestionsText(
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused = interactionSource.collectIsFocusedAsState().value
     val showSuggestions = isFocused && suggestions.isNotEmpty()
-    ExposedDropdownMenuBox(
-        expanded = showSuggestions,
-        onExpandedChange = {
-            focusManager.clearFocus(false)
-        }
-    ) {
+    Column {
         val fieldShape by animateShapeAsState(
             if (showSuggestions) RoundedCornerShape(
                 topStart = 16.0.dp, topEnd = 16.0.dp,
@@ -298,9 +293,7 @@ private fun <E> SuggestionsText(
             else RoundedCornerShape(16.0.dp)
         )
         OwnOutlinedTextField(
-            modifier = modifier
-                .fillMaxWidth()
-                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable),
+            modifier = modifier.fillMaxWidth(),
             value = value,
             onValueChange = onValueChange,
             shape = fieldShape,
@@ -329,32 +322,38 @@ private fun <E> SuggestionsText(
             interactionSource = interactionSource
         )
 
-        ExposedDropdownMenu(
-            expanded = showSuggestions,
-            onDismissRequest = {
-                focusManager.clearFocus(false)
-            },
-            shape = RoundedCornerShape(
-                topStart = 0.dp, topEnd = 0.dp,
-                bottomStart = 16.0.dp, bottomEnd = 16.0.dp,
-            )
-        ) {
-            suggestions.forEach { item ->
-                DropdownMenuItem(
-                    text = {
-                        FlowRow(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            suggestionLabel(item)
-                        }
-                    },
-                    onClick = {
-                        onSuggestionClick(item)
-                        focusManager.clearFocus(false)
-                    }
+        AnimatedVisibility(visible = showSuggestions) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                shape = RoundedCornerShape(
+                    topStart = 0.dp, topEnd = 0.dp,
+                    bottomStart = 16.0.dp, bottomEnd = 16.0.dp,
                 )
+            ) {
+                Column(
+                    modifier = Modifier
+                        .heightIn(max = 220.dp)
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    suggestions.forEach { item ->
+                        DropdownMenuItem(
+                            text = {
+                                FlowRow(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                    verticalArrangement = Arrangement.Center
+                                ) {
+                                    suggestionLabel(item)
+                                }
+                            },
+                            onClick = {
+                                onSuggestionClick(item)
+                                focusManager.clearFocus(false)
+                            }
+                        )
+                    }
+                }
             }
         }
     }

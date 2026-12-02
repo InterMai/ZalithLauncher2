@@ -323,7 +323,7 @@ fun MenuTextButton(
     onClick: () -> Unit = {}
 ) {
     MenuButtonLayout(
-        modifier = modifier,
+        modifier = modifier.pressScale(enabled, 0.95f),
         shape = shape,
         color = color,
         contentColor = contentColor,
@@ -358,7 +358,7 @@ fun MenuSwitchButton(
     contentColor: Color = onItemColor(),
 ) {
     MenuButtonLayout(
-        modifier = modifier,
+        modifier = modifier.pressScale(enabled, 0.95f),
         shape = shape,
         color = color,
         contentColor = contentColor,

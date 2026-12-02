@@ -56,13 +56,6 @@
     <string name="launcher_version_debug_warning">¡Estás usando una versión de prueba de %s! Esta versión puede ser inestable y está diseñada para probar nuevas funciones y ofrecer acceso anticipado. ¡No se recomienda para uso prolongado! Si encuentras algún problema, por favor repórtalo en GitHub y lo revisaremos lo antes posible.</string>
     <string name="launcher_version_debug_warning_cant_close">Este aviso no se puede descartar</string>
     <string name="theme_color_dynamic">Dinámico (Android 12+)</string>
-    <string name="theme_color_embermire">Pantano ígneo</string>
-    <string name="theme_color_velvet_rose">Rosa terciopelo</string>
-    <string name="theme_color_mistwave">Ola de niebla</string>
-    <string name="theme_color_glacier">Glaciar</string>
-    <string name="theme_color_verdant_field">Crepúsculo verde</string>
-    <string name="theme_color_urban_ash">Ceniza urbana</string>
-    <string name="theme_color_verdant_dawn">Amanecer del bosque silente</string>
     <string name="theme_color_picker_title">Selector de colores</string>
     <string name="theme_color_picker_edit_hex">Editar Hex</string>
     <string name="theme_color_picker_edit_hex_invalid">Hex inválido</string>

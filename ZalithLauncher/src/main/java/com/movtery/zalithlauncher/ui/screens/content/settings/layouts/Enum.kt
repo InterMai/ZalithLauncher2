@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.settings.layouts
 
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -55,6 +56,7 @@ fun <E: Enum<E>> EnumSettingsCard(
     getRadioText: @Composable (E) -> String,
     getRadioEnable: (E) -> Boolean,
     maxItemsInEachRow: Int = Int.MAX_VALUE,
+    grid: Boolean = false,
     titleStyle: TextStyle = MaterialTheme.typography.titleSmall,
     summaryStyle: TextStyle = MaterialTheme.typography.labelSmall,
     onRadioClick: (E) -> Unit = {},
@@ -85,7 +87,8 @@ fun <E: Enum<E>> EnumSettingsCard(
                 maxItemsInEachRow = maxItemsInEachRow
             ) {
                 entries.forEach { enum ->
-                    Row {
+                    // equal-width cells line the options up in columns
+                    Row(modifier = if (grid) Modifier.weight(1f) else Modifier) {
                         val radioText = getRadioText(enum)
                         RadioButton(
                             enabled = getRadioEnable(enum),
@@ -102,6 +105,9 @@ fun <E: Enum<E>> EnumSettingsCard(
                                 .alpha(alpha = if (getRadioEnable(enum)) 1f else DisabledAlpha)
                         )
                     }
+                }
+                if (grid) repeat((maxItemsInEachRow - entries.size % maxItemsInEachRow) % maxItemsInEachRow) {
+                    Spacer(Modifier.weight(1f))
                 }
             }
         }
@@ -122,6 +128,7 @@ fun <E: Enum<E>> EnumSettingsCard(
     getRadioText: @Composable (E) -> String,
     getRadioEnable: (E) -> Boolean,
     maxItemsInEachRow: Int = Int.MAX_VALUE,
+    grid: Boolean = false,
     titleStyle: TextStyle = MaterialTheme.typography.titleSmall,
     summaryStyle: TextStyle = MaterialTheme.typography.labelSmall,
     onRadioClick: (E) -> Unit = {},
@@ -138,6 +145,7 @@ fun <E: Enum<E>> EnumSettingsCard(
     getRadioText = getRadioText,
     getRadioEnable = getRadioEnable,
     maxItemsInEachRow = maxItemsInEachRow,
+    grid = grid,
     titleStyle = titleStyle,
     summaryStyle = summaryStyle,
     onRadioClick = { enum ->
