@@ -360,6 +360,10 @@ abstract class Launcher(
 
         // Some phones are not using the right number of cores, fix that
         args.add("-XX:ActiveProcessorCount=${java.lang.Runtime.getRuntime().availableProcessors()}")
+
+        // faster JVM start: no perf-data mmap file, use the class-data archive when the runtime ships one
+        args.add("-XX:-UsePerfData")
+        args.add("-Xshare:auto")
     }
 
     protected fun MutableList<String>.purgeArg(argStart: String) {

@@ -32,9 +32,34 @@ class LogHighlighter(
     val packageColor: Color = Color(0xFFC67CBA),
     val linkColor: Color = Color(0xFFC67CBA)
 ) {
+    /** Whole-line text color by log level; specific token colors (time, numbers...) still win */
+    private fun tintLines(logText: String, highlighted: AnnotatedString): AnnotatedString {
+        val base = ArrayList<AnnotatedString.Range<SpanStyle>>()
+        var start = 0
+        while (start < logText.length) {
+            val end = logText.indexOf('\n', start).let { if (it == -1) logText.length else it }
+            val line = logText.substring(start, end)
+            val color = when {
+                "[STDERR]" in line -> ERROR_LINE
+                else -> LEVEL_REGEX.find(line)?.groupValues?.get(1)?.let {
+                    when (it) {
+                        "WARN", "WARNING" -> WARN_LINE
+                        "ERROR", "FATAL" -> ERROR_LINE
+                        "DEBUG", "TRACE" -> DEBUG_LINE
+                        else -> INFO_LINE
+                    }
+                }
+            }
+            if (color != null && end > start) base += AnnotatedString.Range(SpanStyle(color = color), start, end)
+            start = end + 1
+        }
+        // base spans first so token spans override them
+        return AnnotatedString(highlighted.text, base + highlighted.spanStyles, highlighted.paragraphStyles)
+    }
+
     fun highlight(logText: String): AnnotatedString {
         return runCatching {
-            highlightInternal(logText)
+            tintLines(logText, highlightInternal(logText))
         }.getOrElse {
             //一旦出现错误，需要使用默认颜色
             AnnotatedString(
@@ -171,5 +196,13 @@ class LogHighlighter(
             append(logText[i])
             i++
         }
+    }
+
+    private companion object {
+        val LEVEL_REGEX = Regex("[/\\[](INFO|WARN|WARNING|ERROR|FATAL|DEBUG|TRACE)\\]")
+        val INFO_LINE = Color(0xFFD6E4EC)
+        val WARN_LINE = Color(0xFFF2C55C)
+        val ERROR_LINE = Color(0xFFFF6B6B)
+        val DEBUG_LINE = Color(0xFF8FA3B0)
     }
 }

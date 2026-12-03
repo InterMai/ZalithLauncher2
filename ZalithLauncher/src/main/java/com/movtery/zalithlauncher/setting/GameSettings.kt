@@ -29,7 +29,7 @@ object GameSettings : SettingsRegistry() {
     /**
      * 不检查游戏完整性
      */
-    val skipGameIntegrityCheck = boolSetting("skipGameIntegrityCheck", false)
+    val skipGameIntegrityCheck = boolSetting("skipGameIntegrityCheck", true)
 
     /**
      * 版本自定义信息
