@@ -65,8 +65,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import com.movtery.zalithlauncher.ui.components.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import com.movtery.zalithlauncher.ui.components.FilledTonalButton
 import androidx.compose.material3.Icon
 import com.movtery.zalithlauncher.ui.components.IconButton
@@ -381,62 +379,32 @@ fun AccountItem(
                     )
                 }
 
-                //更多操作
-                var menuExpanded by remember { mutableStateOf(false) }
-                Box {
-                    IconButton(onClick = { menuExpanded = true }) {
-                        Icon(
-                            modifier = Modifier.size(24.dp),
-                            painter = painterResource(R.drawable.ic_more_vert),
-                            contentDescription = stringResource(R.string.generic_more)
-                        )
-                    }
-                    DropdownMenu(
-                        expanded = menuExpanded,
-                        onDismissRequest = { menuExpanded = false },
-                        shape = MaterialTheme.shapes.large,
-                    ) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.account_wardrobe)) },
-                            leadingIcon = {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_checkroom),
-                                    contentDescription = null
-                                )
-                            },
-                            enabled = account.isSkinChangeAllowed(),
-                            onClick = {
-                                menuExpanded = false
-                                openChangeSkinDialog()
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.account_local_uuid_copy)) },
-                            leadingIcon = {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_copy_all_outlined),
-                                    contentDescription = null
-                                )
-                            },
-                            onClick = {
-                                menuExpanded = false
-                                onCopyUUID()
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.generic_delete)) },
-                            leadingIcon = {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_delete_outlined),
-                                    contentDescription = null
-                                )
-                            },
-                            onClick = {
-                                menuExpanded = false
-                                onDeleteClick()
-                            }
-                        )
-                    }
+                //衣柜
+                IconButton(
+                    onClick = openChangeSkinDialog,
+                    enabled = account.isSkinChangeAllowed()
+                ) {
+                    Icon(
+                        modifier = Modifier.size(24.dp),
+                        painter = painterResource(R.drawable.ic_checkroom),
+                        contentDescription = stringResource(R.string.account_wardrobe)
+                    )
+                }
+                //复制UUID
+                IconButton(onClick = onCopyUUID) {
+                    Icon(
+                        modifier = Modifier.size(24.dp),
+                        painter = painterResource(R.drawable.ic_copy_all_outlined),
+                        contentDescription = stringResource(R.string.account_local_uuid_copy)
+                    )
+                }
+                //删除
+                IconButton(onClick = onDeleteClick) {
+                    Icon(
+                        modifier = Modifier.size(24.dp),
+                        painter = painterResource(R.drawable.ic_delete_outlined),
+                        contentDescription = stringResource(R.string.generic_delete)
+                    )
                 }
             }
         }
@@ -1448,6 +1416,8 @@ fun ChangeSkinDialog(
     var localCape by remember {
         mutableStateOf(account.getCapeFile().takeIf { account.isLocalAccount() && it.exists() }?.readBytes())
     }
+    val initialLocalCape = remember { localCape }
+    val localCapeChanged = !localCape.contentEquals(initialLocalCape)
 
     // 加载披风
     val previewCape by produceState<ByteArray?>(null, currentCapeToLoad, availableCapes, localCape) {
@@ -1717,7 +1687,7 @@ fun ChangeSkinDialog(
 
                         Button(
                             modifier = Modifier.weight(1f),
-                            enabled = skinState != ChangeSkin.None || capeState != ChangeCape.None,
+                            enabled = skinState != ChangeSkin.None || capeState != ChangeCape.None || localCapeChanged,
                             onClick = {
                                 when (skinState) {
                                     is ChangeSkin.ChangeSkinData -> {
@@ -1802,11 +1772,7 @@ private fun LocalCapeGallery(
     onSelect: (ByteArray?) -> Unit,
 ) {
     val context = LocalContext.current
-    val assets = context.assets
     val customDir = remember { File(PathManager.DIR_ACCOUNT_CAPE.parentFile, "custom_capes") }
-    val bundled = remember {
-        assets.list("capes").orEmpty().map { name -> assets.open("capes/$name").use { it.readBytes() } }
-    }
     var custom by remember { mutableStateOf(loadCustomCapes(customDir)) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri ?: return@rememberLauncherForActivityResult
@@ -1874,7 +1840,7 @@ private fun LocalCapeGallery(
                     contentDescription = stringResource(R.string.account_change_cape_select_cape)
                 )
             }
-            (listOf<ByteArray?>(null) + custom + bundled).forEach { bytes ->
+            (listOf<ByteArray?>(null) + custom).forEach { bytes ->
                 val isSelected = bytes.contentEquals(selected)
                 // front face of the cape texture
                 val front = remember(bytes) {
