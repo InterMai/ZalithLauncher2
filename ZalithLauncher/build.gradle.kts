@@ -247,10 +247,10 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            // fork: own package so it installs beside the original; the upstream release key is not available
-            applicationIdSuffix = ".mei"
-            manifestPlaceholders["launcher_name"] = "$launcherAPPName Mei"
-            signingConfig = signingConfigs.getByName("debugBuild")
+            // same package as the original so it updates in place; the upstream key is used when its secrets exist
+            signingConfig = signingConfigs.getByName(
+                if (System.getenv("STORE_PASSWORD").isNullOrEmpty()) "debugBuild" else "releaseBuild"
+            )
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
