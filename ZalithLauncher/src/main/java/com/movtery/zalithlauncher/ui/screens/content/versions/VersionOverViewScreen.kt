@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.versions
 
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -344,50 +345,66 @@ private fun VersionManagementLayout(
                 style = MaterialTheme.typography.labelLarge
             )
 
-            FlowRow {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                maxItemsInEachRow = 3
+            ) {
                 OutlinedButton(
-                    modifier = Modifier.padding(end = 12.dp),
+                    modifier = Modifier.weight(1f),
                     onClick = onEditSummary
                 ) {
                     Text(
-                        text = stringResource(R.string.versions_overview_edit_version_summary)
+                        text = stringResource(R.string.versions_overview_edit_version_summary),
+                        textAlign = TextAlign.Center,
+                        maxLines = 2
                     )
                 }
                 OutlinedButton(
-                    modifier = Modifier.padding(end = 12.dp),
+                    modifier = Modifier.weight(1f),
                     onClick = onRename
                 ) {
                     Text(
-                        text = stringResource(R.string.versions_manage_rename_version)
+                        text = stringResource(R.string.versions_manage_rename_version),
+                        textAlign = TextAlign.Center,
+                        maxLines = 2
                     )
                 }
                 OutlinedButton(
-                    modifier = Modifier.padding(end = 12.dp),
+                    modifier = Modifier.weight(1f),
                     onClick = onExport
                 ) {
                     Text(
-                        text = stringResource(R.string.versions_export)
+                        text = stringResource(R.string.versions_export),
+                        textAlign = TextAlign.Center,
+                        maxLines = 2
                     )
                 }
                 OutlinedButton(
-                    modifier = Modifier.padding(end = 12.dp),
+                    modifier = Modifier.weight(1f),
                     enabled = logExists,
                     onClick = {
                         onShareLog(logFile)
                     }
                 ) {
                     Text(
-                        text = stringResource(R.string.versions_overview_log)
+                        text = stringResource(R.string.versions_overview_log),
+                        textAlign = TextAlign.Center,
+                        maxLines = 2
                     )
                 }
                 OutlinedButton(
+                    modifier = Modifier.weight(1f),
                     onClick = onDelete,
                     colors = ButtonDefaults.outlinedButtonColors(
                         contentColor = MaterialTheme.colorScheme.error
                     ),
                 ) {
                     Text(
-                        text = stringResource(R.string.versions_manage_delete_version)
+                        text = stringResource(R.string.versions_manage_delete_version),
+                        textAlign = TextAlign.Center,
+                        maxLines = 2
                     )
                 }
             }
@@ -417,69 +434,90 @@ private fun VersionQuickActions(
                 style = MaterialTheme.typography.labelLarge
             )
 
-            FlowRow {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                maxItemsInEachRow = 4
+            ) {
                 OutlinedButton(
-                    modifier = Modifier.padding(end = 12.dp),
+                    modifier = Modifier.weight(1f),
                     onClick = { accessFolder("") }
                 ) {
                     Text(
-                        text = stringResource(R.string.versions_overview_version_folder)
+                        text = stringResource(R.string.versions_overview_version_folder),
+                        textAlign = TextAlign.Center,
+                        maxLines = 2
                     )
                 }
                 OutlinedButton(
-                    modifier = Modifier.padding(end = 12.dp),
+                    modifier = Modifier.weight(1f),
                     onClick = { accessFolder(VersionFolders.SAVES.folderName) }
                 ) {
                     Text(
-                        text = stringResource(R.string.versions_overview_saves_folder)
+                        text = stringResource(R.string.versions_overview_saves_folder),
+                        textAlign = TextAlign.Center,
+                        maxLines = 2
                     )
                 }
                 OutlinedButton(
-                    modifier = Modifier.padding(end = 12.dp),
+                    modifier = Modifier.weight(1f),
                     onClick = { accessFolder(VersionFolders.RESOURCE_PACK.folderName) }
                 ) {
                     Text(
-                        text = stringResource(R.string.versions_overview_resource_pack_folder)
+                        text = stringResource(R.string.versions_overview_resource_pack_folder),
+                        textAlign = TextAlign.Center,
+                        maxLines = 2
                     )
                 }
                 OutlinedButton(
-                    modifier = Modifier.padding(end = 12.dp),
+                    modifier = Modifier.weight(1f),
                     onClick = { accessFolder(VersionFolders.SHADERS.folderName) }
                 ) {
                     Text(
-                        text = stringResource(R.string.versions_overview_shaders_pack_folder)
+                        text = stringResource(R.string.versions_overview_shaders_pack_folder),
+                        textAlign = TextAlign.Center,
+                        maxLines = 2
                     )
                 }
                 OutlinedButton(
-                    modifier = Modifier.padding(end = 12.dp),
+                    modifier = Modifier.weight(1f),
                     onClick = { accessFolder(VersionFolders.MOD.folderName) }
                 ) {
                     Text(
-                        text = stringResource(R.string.versions_overview_mod_folder)
+                        text = stringResource(R.string.versions_overview_mod_folder),
+                        textAlign = TextAlign.Center,
+                        maxLines = 2
                     )
                 }
                 OutlinedButton(
-                    modifier = Modifier.padding(end = 12.dp),
+                    modifier = Modifier.weight(1f),
                     onClick = { accessFolder("screenshots") }
                 ) {
                     Text(
-                        text = stringResource(R.string.versions_overview_screenshot_folder)
+                        text = stringResource(R.string.versions_overview_screenshot_folder),
+                        textAlign = TextAlign.Center,
+                        maxLines = 2
                     )
                 }
                 OutlinedButton(
-                    modifier = Modifier.padding(end = 12.dp),
+                    modifier = Modifier.weight(1f),
                     onClick = { accessFolder("logs") }
                 ) {
                     Text(
-                        text = stringResource(R.string.versions_overview_logs_folder)
+                        text = stringResource(R.string.versions_overview_logs_folder),
+                        textAlign = TextAlign.Center,
+                        maxLines = 2
                     )
                 }
                 OutlinedButton(
-                    modifier = Modifier.padding(end = 12.dp),
+                    modifier = Modifier.weight(1f),
                     onClick = { accessFolder("crash-reports") }
                 ) {
                     Text(
-                        text = stringResource(R.string.versions_overview_crash_report_folder)
+                        text = stringResource(R.string.versions_overview_crash_report_folder),
+                        textAlign = TextAlign.Center,
+                        maxLines = 2
                     )
                 }
             }

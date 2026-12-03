@@ -165,18 +165,15 @@ fun LauncherSettingsScreen(
 
                     // one joined card: no gaps, square inner corners
                     Column {
-                        EnumSettingsCard(
+                        ListSettingsCard(
                             modifier = Modifier.fillMaxWidth(),
                             position = CardPosition.Top,
                             innerShape = 0.dp,
                             unit = LauncherSettings.launcherColorTheme,
                             title = stringResource(R.string.settings_launcher_color_theme_title),
                             summary = stringResource(R.string.settings_launcher_color_theme_summary),
-                            entries = ColorThemeType.entries,
-                            getRadioEnable = { enum ->
-                                enum != ColorThemeType.DYNAMIC || Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-                            },
-                            getRadioText = { enum ->
+                            items = ColorThemeType.entries.filter { it != ColorThemeType.DYNAMIC || Build.VERSION.SDK_INT >= Build.VERSION_CODES.S },
+                            getItemText = { enum ->
                                 when (enum) {
                                     ColorThemeType.DYNAMIC -> stringResource(R.string.theme_color_dynamic)
                                     ColorThemeType.RED -> stringResource(R.string.theme_color_red)
@@ -197,9 +194,7 @@ fun LauncherSettingsScreen(
                                     ColorThemeType.CUSTOM -> stringResource(R.string.generic_custom)
                                 }
                             },
-                            maxItemsInEachRow = 4,
-                            grid = true,
-                            onRadioClick = { enum ->
+                            onValueChange = { enum ->
                                 if (enum == ColorThemeType.CUSTOM) customColorOperation = CustomColorOperation.Dialog
                             }
                         )
