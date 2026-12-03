@@ -487,24 +487,28 @@ fun ResultProjectLayout(
                     size = 72.dp,
                     iconUrl = iconUrl
                 )
-                if (isInstalled) {
-                    InstalledModBadge(
-                        modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .padding(all = 4.dp)
-                    )
-                }
             }
 
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                ProjectTitleHead(
-                    platform = platform,
-                    title = title,
-                    classes = classes,
-                )
+                //the installed check sits at the end of the title row, away from the icon
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    ProjectTitleHead(
+                        modifier = Modifier.weight(1f, fill = false),
+                        platform = platform,
+                        title = title,
+                        classes = classes,
+                    )
+                    if (isInstalled) {
+                        InstalledModBadge(size = 20.dp)
+                    }
+                }
 
                 Row(
                     modifier = Modifier
