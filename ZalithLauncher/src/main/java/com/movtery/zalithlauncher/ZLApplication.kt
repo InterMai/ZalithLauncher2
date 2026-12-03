@@ -125,7 +125,7 @@ class ZLApplication : Application(), SingletonImageLoader.Factory {
             .memoryCachePolicy(CachePolicy.ENABLED)
             .memoryCache {
                 MemoryCache.Builder()
-                    .maxSizeBytes(20L * 1024 * 1024) // 20MB
+                    .maxSizePercent(context, 0.15) // icons in long lists no longer get evicted and re-decoded
                     .weakReferencesEnabled(true) //弱引用
                     .build()
             }
