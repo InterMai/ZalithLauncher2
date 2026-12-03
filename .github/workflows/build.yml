@@ -94,6 +94,8 @@ jobs:
             ./gradlew $extra ZalithLauncher:assemble${{ inputs.variant }} -Darch=${{ matrix.arch }} && exit 0
             # Gradle remembers a failed plugin lookup, so later attempts must bypass that cache
             extra="--refresh-dependencies"
+            rm -rf ~/.gradle/caches/modules-2/metadata-* ~/.gradle/caches/*/plugin-resolution
+            curl -sS -o /dev/null -w "plugin portal: %{http_code}\n" https://plugins.gradle.org/m2/org/gradle/toolchains/foojay-resolver-convention/org.gradle.toolchains.foojay-resolver-convention.gradle.plugin/1.0.0/org.gradle.toolchains.foojay-resolver-convention.gradle.plugin-1.0.0.pom || true
             echo "Attempt $attempt failed, retrying"; sleep 30
           done
           exit 1
