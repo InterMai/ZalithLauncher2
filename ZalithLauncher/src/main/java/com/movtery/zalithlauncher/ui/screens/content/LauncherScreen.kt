@@ -30,6 +30,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -577,6 +581,25 @@ private fun PetModelContent(
     }
 
     Box(modifier = modifier) {
+        //soft round contact shadow under the feet so the model sits on the card instead of floating
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val w = size.width * 0.34f
+            val h = w * 0.22f
+            val c = Offset(size.width / 2f, size.height * 0.93f)
+            withTransform({ translate(c.x, c.y); scale(1f, h / w, Offset.Zero) }) {
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        0f to Color.Black.copy(alpha = 0.55f),
+                        0.6f to Color.Black.copy(alpha = 0.3f),
+                        1f to Color.Transparent,
+                        center = Offset.Zero,
+                        radius = w
+                    ),
+                    radius = w,
+                    center = Offset.Zero
+                )
+            }
+        }
         PetModelView(
             modifier = Modifier.fillMaxSize(),
             skin = skinBytes,
