@@ -3251,4 +3251,6 @@
     <!-- Parameter slider in the NoteWeaver reverb effect -->
     <string name="note_weaver_damping">Damping</string>
     <string name="account_cape_gallery">Cape gallery</string>
+    <string name="account_cape_import">Import cape (PNG)</string>
+    <string name="account_cape_import_invalid">Not a valid cape PNG (64x32 or 22x17, up to 2 MB)</string>
 </resources>

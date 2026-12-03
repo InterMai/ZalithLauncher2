@@ -89,7 +89,11 @@ jobs:
       - name: Build APK for ${{ matrix.arch }}
         run: |
           chmod +x gradlew
-          ./gradlew ZalithLauncher:assemble${{ inputs.variant }} -Darch=${{ matrix.arch }}
+          for attempt in 1 2 3; do
+            ./gradlew ZalithLauncher:assemble${{ inputs.variant }} -Darch=${{ matrix.arch }} && exit 0
+            echo "Attempt $attempt failed, retrying"; sleep 20
+          done
+          exit 1
 
       - name: Upload Release APK for ${{ matrix.arch }}
         if: inputs.variant == 'Release'

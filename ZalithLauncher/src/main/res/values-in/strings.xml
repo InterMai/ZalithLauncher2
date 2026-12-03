@@ -1485,4 +1485,6 @@
     <string name="settings_renderer_max_refresh_rate_title">Minta Refresh Rate Maksimum</string>
     <string name="settings_renderer_max_refresh_rate_summary">Minta layar beralih ke refresh rate tertinggi yang didukung pada resolusi saat ini untuk menghilangkan batas frame rate pada beberapa perangkat</string>
     <string name="account_cape_gallery">Galeri jubah</string>
+    <string name="account_cape_import">Impor jubah (PNG)</string>
+    <string name="account_cape_import_invalid">Bukan PNG jubah yang valid (64x32 atau 22x17, maks 2 MB)</string>
 </resources>

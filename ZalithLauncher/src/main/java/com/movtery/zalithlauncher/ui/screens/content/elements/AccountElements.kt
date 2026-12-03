@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.elements
 
+import android.widget.Toast
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.foundation.selection.selectable
@@ -1776,15 +1777,49 @@ fun ChangeSkinDialog(
     }
 }
 
+/** 64x32 or 22x17 cape textures at any whole multiple; returns the multiple, or null if not a cape */
+private fun capeScale(bytes: ByteArray): Int? {
+    val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, o)
+    val (w, h) = o.outWidth to o.outHeight
+    return when {
+        w <= 0 -> null
+        w % 64 == 0 && h * 2 == w -> w / 64
+        w % 22 == 0 && h * 22 == w * 17 -> w / 22
+        else -> null
+    }
+}
+
+private fun loadCustomCapes(dir: File): List<ByteArray> =
+    dir.listFiles { f -> f.extension == "png" }.orEmpty().sortedBy { it.name }
+        .mapNotNull { runCatching { it.readBytes() }.getOrNull() }
+
 /** Bundled capes, applied on tap; null means no cape */
 @Composable
 private fun LocalCapeGallery(
     selected: ByteArray?,
     onSelect: (ByteArray?) -> Unit,
 ) {
-    val assets = LocalContext.current.assets
-    val capes = remember {
+    val context = LocalContext.current
+    val assets = context.assets
+    val customDir = remember { File(PathManager.DIR_ACCOUNT_CAPE.parentFile, "custom_capes") }
+    val bundled = remember {
         assets.list("capes").orEmpty().map { name -> assets.open("capes/$name").use { it.readBytes() } }
+    }
+    var custom by remember { mutableStateOf(loadCustomCapes(customDir)) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri ?: return@rememberLauncherForActivityResult
+        val bytes = runCatching {
+            context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+        }.getOrNull()
+        if (bytes == null || bytes.size > 2_000_000 || capeScale(bytes) == null) {
+            Toast.makeText(context, R.string.account_cape_import_invalid, Toast.LENGTH_SHORT).show()
+            return@rememberLauncherForActivityResult
+        }
+        customDir.mkdirs()
+        File(customDir, "${System.currentTimeMillis()}.png").writeBytes(bytes)
+        custom = loadCustomCapes(customDir)
+        onSelect(bytes)
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1796,12 +1831,25 @@ private fun LocalCapeGallery(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            (listOf<ByteArray?>(null) + capes).forEach { bytes ->
+            Box(
+                modifier = Modifier
+                    .size(width = 40.dp, height = 60.dp)
+                    .clip(MaterialTheme.shapes.small)
+                    .clickable(role = Role.Button) { picker.launch(arrayOf("image/png")) },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_add),
+                    contentDescription = stringResource(R.string.account_cape_import)
+                )
+            }
+            (listOf<ByteArray?>(null) + custom + bundled).forEach { bytes ->
                 val isSelected = bytes.contentEquals(selected)
                 // front face of the cape texture
                 val front = remember(bytes) {
                     bytes?.let {
-                        Bitmap.createBitmap(BitmapFactory.decodeByteArray(it, 0, it.size), 1, 1, 10, 16).asImageBitmap()
+                        val k = capeScale(it) ?: 1
+                        Bitmap.createBitmap(BitmapFactory.decodeByteArray(it, 0, it.size), k, k, 10 * k, 16 * k).asImageBitmap()
                     }
                 }
                 Box(
