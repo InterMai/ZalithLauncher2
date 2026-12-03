@@ -3256,4 +3256,5 @@
     <string name="download_game_queued">Added to install queue: %1$s</string>
     <string name="download_game_install_running">Installing game (%1$d queued) · tap to open</string>
     <string name="account_change_cape_from_file">From File</string>
+    <string name="account_cape_equipped">Cape equipped</string>
 </resources>

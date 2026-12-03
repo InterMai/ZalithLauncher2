@@ -18,6 +18,13 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import com.movtery.zalithlauncher.ui.screens.content.elements.capeScale
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.foundation.Image
+import android.graphics.BitmapFactory
+import android.graphics.Bitmap
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -288,6 +295,75 @@ private fun ContentMenu(
                 .fillMaxSize()
                 .animated(ctx)
         )
+    }
+}
+
+@Composable
+private fun AccountInfoRow(modifier: Modifier = Modifier) {
+    val account by AccountsManager.currentAccountFlow.collectAsStateWithLifecycle()
+    val refreshWardrobe by AccountsManager.refreshWardrobe.collectAsStateWithLifecycle()
+    val acc = account
+
+    Row(
+        modifier = modifier.padding(all = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        if (acc == null) {
+            Icon(
+                modifier = Modifier.padding(horizontal = 4.dp).size(38.dp),
+                painter = painterResource(R.drawable.ic_add),
+                contentDescription = null
+            )
+            Text(
+                text = stringResource(R.string.account_add_new_account),
+                style = MaterialTheme.typography.titleSmall
+            )
+            return@Row
+        }
+
+        PlayerFace(
+            modifier = Modifier.padding(horizontal = 4.dp),
+            account = acc,
+            avatarSize = 38.dp,
+            refreshKey = refreshWardrobe
+        )
+
+        val capeStamp = acc.getCapeFile().lastModified()
+        val capeFront by produceState<ImageBitmap?>(null, acc, refreshWardrobe, capeStamp) {
+            value = withContext(Dispatchers.IO) {
+                runCatching {
+                    val bytes = acc.getCapeFile().takeIf { it.exists() }?.readBytes() ?: return@runCatching null
+                    val k = capeScale(bytes) ?: 1
+                    Bitmap.createBitmap(BitmapFactory.decodeByteArray(bytes, 0, bytes.size), k, k, 10 * k, 16 * k).asImageBitmap()
+                }.getOrNull()
+            }
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                text = getAccountTypeName(acc),
+                maxLines = 1,
+                style = MaterialTheme.typography.titleSmall
+            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                capeFront?.let {
+                    Image(
+                        modifier = Modifier.size(width = 10.dp, height = 16.dp),
+                        bitmap = it,
+                        filterQuality = FilterQuality.None,
+                        contentDescription = null
+                    )
+                }
+                Text(
+                    text = if (capeFront != null) stringResource(R.string.account_cape_equipped) else stringResource(R.string.cape_name_none),
+                    style = MaterialTheme.typography.labelSmall
+                )
+            }
+        }
     }
 }
 
@@ -572,10 +648,19 @@ private fun ActionMenuContent(
                 },
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            //symmetric pill: icon card rounded on the start side, play card on the end side
-            val startShape = remember { RoundedCornerShape(topStart = 28.dp, bottomStart = 28.dp, topEnd = 4.dp, bottomEnd = 4.dp) }
-            val endShape = remember { RoundedCornerShape(topStart = 4.dp, bottomStart = 4.dp, topEnd = 28.dp, bottomEnd = 28.dp) }
-            val bottomShape = rememberSettingsCardShape(CardPosition.Single)
+            val accShape = rememberSettingsCardShape(CardPosition.Top)
+            val startShape = rememberSettingsCardShape(CardPosition.BottomStart)
+            val endShape = rememberSettingsCardShape(CardPosition.BottomEnd)
+            val bottomShape = rememberSettingsCardShape(CardPosition.Bottom)
+
+            //account box: head, account type and cape; the name itself is the tag above the model
+            BackgroundCard(
+                modifier = Modifier.fillMaxWidth(),
+                shape = accShape,
+                onClick = toAccountManageScreen,
+            ) {
+                AccountInfoRow(modifier = Modifier.fillMaxWidth())
+            }
 
             val isRefreshing by VersionsManager.isRefreshing.collectAsStateWithLifecycle()
             val version0 by VersionsManager.currentVersion.collectAsStateWithLifecycle()

@@ -1751,7 +1751,7 @@ fun ChangeSkinDialog(
 }
 
 /** 64x32 or 22x17 cape textures at any whole multiple; returns the multiple, or null if not a cape */
-private fun capeScale(bytes: ByteArray): Int? {
+fun capeScale(bytes: ByteArray): Int? {
     val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     BitmapFactory.decodeByteArray(bytes, 0, bytes.size, o)
     val (w, h) = o.outWidth to o.outHeight
