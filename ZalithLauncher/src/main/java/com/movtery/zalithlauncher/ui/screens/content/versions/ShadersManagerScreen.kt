@@ -43,6 +43,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.DropdownMenu
@@ -383,6 +384,9 @@ fun ShadersManagerScreen(
                     enabled = viewModel.shadersState is LoadingState.None,
                 )
 
+                //kept outside the loading switch so the scroll position survives a reload (e.g. after deleting)
+                val listState = rememberLazyListState()
+
                 PullToRefreshLayout(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -395,6 +399,7 @@ fun ShadersManagerScreen(
                         LoadingState.None -> {
                             ShadersList(
                                 modifier = Modifier.fillMaxSize(),
+                                scrollState = listState,
                                 shadersList = viewModel.filteredShaders,
                                 selectedPacks = viewModel.selectedPacks,
                                 removeFromSelected = { viewModel.selectedPacks.remove(it) },
@@ -595,6 +600,7 @@ private fun ShadersActionsHeader(
 @Composable
 private fun ShadersList(
     modifier: Modifier = Modifier,
+    scrollState: LazyListState,
     shadersList: List<ShaderPackInfo>?,
     selectedPacks: List<ShaderPackInfo>,
     removeFromSelected: (ShaderPackInfo) -> Unit,
@@ -603,7 +609,6 @@ private fun ShadersList(
 ) {
     shadersList?.let { list ->
         if (list.isNotEmpty()) {
-            val scrollState = rememberLazyListState()
             LazyColumn(
                 modifier = modifier.nonInteractiveScrollbar(
                     state = scrollState.scrollIndicatorState!!,

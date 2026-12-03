@@ -43,6 +43,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -389,6 +390,9 @@ fun ResourcePackManageScreen(
                     enabled = viewModel.packState is LoadingState.None,
                 )
 
+                //kept outside the loading switch so the scroll position survives a reload (e.g. after deleting)
+                val listState = rememberLazyListState()
+
                 PullToRefreshLayout(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -401,6 +405,7 @@ fun ResourcePackManageScreen(
                         is LoadingState.None -> {
                             ResourcePackList(
                                 modifier = Modifier.fillMaxSize(),
+                                scrollState = listState,
                                 packList = viewModel.filteredPacks,
                                 selectedPacks = viewModel.selectedPacks,
                                 removeFromSelected = { viewModel.selectedPacks.remove(it) },
@@ -614,6 +619,7 @@ private fun ResourcePackHeader(
 @Composable
 private fun ResourcePackList(
     modifier: Modifier = Modifier,
+    scrollState: LazyListState,
     packList: List<ResourcePackInfo>?,
     selectedPacks: List<ResourcePackInfo>,
     removeFromSelected: (ResourcePackInfo) -> Unit,
@@ -622,7 +628,6 @@ private fun ResourcePackList(
 ) {
     packList?.let { list ->
         if (list.isNotEmpty()) {
-            val scrollState = rememberLazyListState()
             LazyColumn(
                 modifier = modifier.nonInteractiveScrollbar(
                     state = scrollState.scrollIndicatorState!!,

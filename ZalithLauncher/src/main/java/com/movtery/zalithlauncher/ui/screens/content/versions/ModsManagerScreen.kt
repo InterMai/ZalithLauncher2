@@ -49,6 +49,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -752,6 +753,9 @@ fun ModsManagerScreen(
                     enabled = viewModel.modsState is LoadingState.None,
                 )
 
+                //kept outside the loading switch so the scroll position survives a reload (e.g. after deleting)
+                val listState = rememberLazyListState()
+
                 PullToRefreshLayout(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -764,6 +768,7 @@ fun ModsManagerScreen(
                         LoadingState.None -> {
                             ModsList(
                                 modifier = Modifier.fillMaxSize(),
+                                scrollState = listState,
                                 hasModLoader = hasModLoader,
                                 modsList = viewModel.filteredMods,
                                 selectedMods = viewModel.selectedMods,
@@ -1076,6 +1081,7 @@ private fun ModsActionsHeader(
 @Composable
 private fun ModsList(
     modifier: Modifier = Modifier,
+    scrollState: LazyListState,
     hasModLoader: Boolean,
     modsList: List<RemoteMod>?,
     selectedMods: List<RemoteMod>,
@@ -1093,7 +1099,6 @@ private fun ModsList(
         modifier = modifier,
         contentAlignment = Alignment.Center
     ) {
-        val scrollState = rememberLazyListState()
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()

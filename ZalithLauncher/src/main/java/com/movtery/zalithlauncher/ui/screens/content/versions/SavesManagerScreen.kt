@@ -39,6 +39,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -403,6 +404,9 @@ fun SavesManagerScreen(
                     enabled = viewModel.savesState is LoadingState.None,
                 )
 
+                //kept outside the loading switch so the scroll position survives a reload (e.g. after deleting)
+                val listState = rememberLazyListState()
+
                 PullToRefreshLayout(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -415,6 +419,7 @@ fun SavesManagerScreen(
                         is LoadingState.None -> {
                             SavesList(
                                 modifier = Modifier.fillMaxSize(),
+                                scrollState = listState,
                                 savesList = viewModel.filteredSaves,
                                 quickPlay = quickPlay,
                                 minecraftVersion = minecraftVersion,
@@ -587,6 +592,7 @@ private fun SavesActionsHeader(
 @Composable
 private fun SavesList(
     modifier: Modifier = Modifier,
+    scrollState: LazyListState,
     savesList: List<SaveData>?,
     quickPlay: VersionInfo.QuickPlay,
     minecraftVersion: String,
@@ -595,7 +601,6 @@ private fun SavesList(
 ) {
     savesList?.let { list ->
         if (list.isNotEmpty()) {
-            val scrollState = rememberLazyListState()
             LazyColumn(
                 modifier = modifier.nonInteractiveScrollbar(
                     state = scrollState.scrollIndicatorState!!,
