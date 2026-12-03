@@ -142,6 +142,7 @@ fun LauncherScreen(
     backStackViewModel: ScreenBackStackViewModel,
     navigateToVersions: (Version) -> Unit,
     onLaunchGame: (Version?) -> Unit,
+    onShareLog: (java.io.File) -> Unit,
     onQuickPlayServer: (Version?, String) -> Unit,
     onOpenLink: (String) -> Unit,
     startGuideOnce: (GuideKeys.Keys) -> Unit,
@@ -260,6 +261,7 @@ fun LauncherScreen(
                         isVisible = isVisible,
                         dockedSide = dockedSide,
                         onLaunchGame = onLaunchGame,
+                        onShareLog = onShareLog,
                         swapDirection = if (dockedSide == ActionMenuSide.END) AnimatedDirection.Right else AnimatedDirection.Left,
                         pickUpScale = { dragState.scale },
                         toAccountManageScreen = toAccountManageScreen,
@@ -614,6 +616,7 @@ private fun ActionMenuContent(
     modifier: Modifier = Modifier,
     dockedSide: ActionMenuSide,
     onLaunchGame: (Version?) -> Unit,
+    onShareLog: (java.io.File) -> Unit,
     toAccountManageScreen: () -> Unit,
     toVersionManageScreen: () -> Unit,
     toVersionSettingsScreen: () -> Unit,
@@ -651,23 +654,53 @@ private fun ActionMenuContent(
                 },
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            val accShape = rememberSettingsCardShape(CardPosition.Top)
             val startShape = rememberSettingsCardShape(CardPosition.BottomStart)
             val endShape = rememberSettingsCardShape(CardPosition.BottomEnd)
             val bottomShape = rememberSettingsCardShape(CardPosition.Bottom)
 
             //account box: head, account type and cape; the name itself is the tag above the model
-            BackgroundCard(
-                modifier = Modifier.fillMaxWidth(),
-                shape = accShape,
-                onClick = toAccountManageScreen,
-            ) {
-                AccountInfoRow(modifier = Modifier.fillMaxWidth())
-            }
-
             val isRefreshing by VersionsManager.isRefreshing.collectAsStateWithLifecycle()
             val version0 by VersionsManager.currentVersion.collectAsStateWithLifecycle()
             val version = version0
+
+            Row(
+                modifier = Modifier
+                    .height(IntrinsicSize.Min)
+                    .fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                //latest log box, same size as the version icon box below
+                val logFile = remember(version) { version?.getLatestLog() }
+                val logExists = remember(logFile, isRefreshing) { logFile?.exists() == true }
+                BackgroundCard(
+                    modifier = Modifier.fillMaxHeight(),
+                    shape = rememberSettingsCardShape(CardPosition.TopStart),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .clickable(enabled = logExists) { logFile?.let(onShareLog) }
+                            .alpha(if (logExists) 1f else 0.4f)
+                            .padding(start = 12.dp, end = 8.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            modifier = Modifier.size(38.dp),
+                            painter = painterResource(R.drawable.ic_text_snippet_filled),
+                            contentDescription = stringResource(R.string.versions_overview_log)
+                        )
+                    }
+                }
+                BackgroundCard(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                    shape = rememberSettingsCardShape(CardPosition.TopEnd),
+                    onClick = toAccountManageScreen,
+                ) {
+                    AccountInfoRow(modifier = Modifier.fillMaxWidth())
+                }
+            }
 
             Row(
                 modifier = Modifier
@@ -757,6 +790,7 @@ private fun ActionMenu(
     isVisible: Boolean,
     dockedSide: ActionMenuSide,
     onLaunchGame: (Version?) -> Unit,
+    onShareLog: (java.io.File) -> Unit,
     swapDirection: AnimatedDirection,
     pickUpScale: () -> Float,
     modifier: Modifier = Modifier,
@@ -776,6 +810,7 @@ private fun ActionMenu(
             .animated(ctx, from = swapDirection),
         dockedSide = dockedSide,
         onLaunchGame = onLaunchGame,
+        onShareLog = onShareLog,
         toAccountManageScreen = toAccountManageScreen,
         toVersionManageScreen = toVersionManageScreen,
         toVersionSettingsScreen = toVersionSettingsScreen,

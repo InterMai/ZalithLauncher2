@@ -540,6 +540,7 @@ private fun NavigationUI(
                                 EventViewModel.Event.Launch.Game(version)
                             )
                         },
+                        onShareLog = { eventViewModel.sendEvent(EventViewModel.Event.LogShare.ShareGameLog(it)) },
                         onQuickPlayServer = { version, address ->
                             val target = (version ?: VersionsManager.currentVersion.value)?.takeIf { it.isValid() }
                             if (target != null) {
