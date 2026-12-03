@@ -18,6 +18,9 @@
 
 package com.movtery.zalithlauncher.bridge
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.pointer.PointerIcon
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,7 +30,7 @@ import android.view.PointerIcon as NativePointerIcon
 object ZLBridgeStates {
 
     /** True only while the keyboard was opened by a chat keybind (T or /); lifts the game view above the keyboard */
-    var chatKeyboardLift by androidx.compose.runtime.mutableStateOf(false)
+    var chatKeyboardLift by mutableStateOf(false)
 
     private val _cursorMode = MutableStateFlow(CURSOR_ENABLED)
     /** 状态：指针模式（启用、禁用） */
