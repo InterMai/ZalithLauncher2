@@ -1130,6 +1130,9 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
                 .background(Color.Black)
         ) {
             val screenSize = rememberBoxSize()
+            LaunchedEffect(vmViewModel.textInputMode) {
+                if (vmViewModel.textInputMode != TextInputMode.ENABLE) ZLBridgeStates.chatKeyboardLift = false
+            }
 
             val changed by vmViewModel.onConfigurationChanged.collectAsStateWithLifecycle()
             LaunchedEffect(screenSize, changed) {
@@ -1160,7 +1163,8 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
                     .absoluteOffset {
                         val imeHeight = imeInsets.getBottom(this@absoluteOffset)
                         // no input area (vanilla chat sits at the bottom edge): lift by the whole keyboard
-                        val area = inputArea ?: return@absoluteOffset IntOffset(0, -imeHeight)
+                        val area = inputArea
+                            ?: return@absoluteOffset IntOffset(0, if (ZLBridgeStates.chatKeyboardLift) -imeHeight else 0)
                         val bottomDistance = screenSize.height - area.bottom
                         val bottomPadding = (imeHeight - bottomDistance).coerceAtLeast(0)
                         IntOffset(0, -bottomPadding)

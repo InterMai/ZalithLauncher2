@@ -26,6 +26,9 @@ import android.view.PointerIcon as NativePointerIcon
 
 object ZLBridgeStates {
 
+    /** True only while the keyboard was opened by a chat keybind (T or /); lifts the game view above the keyboard */
+    var chatKeyboardLift by androidx.compose.runtime.mutableStateOf(false)
+
     private val _cursorMode = MutableStateFlow(CURSOR_ENABLED)
     /** 状态：指针模式（启用、禁用） */
     val cursorMode = _cursorMode.asStateFlow()

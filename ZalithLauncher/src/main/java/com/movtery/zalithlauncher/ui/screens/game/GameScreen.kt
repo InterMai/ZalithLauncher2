@@ -311,7 +311,10 @@ private class GameViewModel(
                     viewModelScope.launch(Dispatchers.Main) {
                         withTimeoutOrNull(1500L.milliseconds) {
                             ZLBridgeStates.cursorMode.first { it != CURSOR_DISABLED }
-                        }?.let { onChangeTextInputMode(TextInputMode.ENABLE) }
+                        }?.let {
+                            ZLBridgeStates.chatKeyboardLift = true
+                            onChangeTextInputMode(TextInputMode.ENABLE)
+                        }
                     }
                 }
             }
