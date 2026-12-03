@@ -26,6 +26,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -367,22 +368,23 @@ private fun AddonVersionListItem(
     installed: InstalledMod? = null,
     onClick: () -> Unit = {}
 ) {
+    //fixed release colors (green / yellow / red) so the row never clashes with the color theme
+    val releaseType = remember { version.platformReleaseType() }
     Row(
         modifier = modifier
             .clip(shape = MaterialTheme.shapes.medium)
             .background(
-                color = if (installed != null) {
-                    MaterialTheme.colorScheme.tertiary.copy(alpha = 0.15f)
-                } else {
-                    Color.Transparent
-                },
+                color = releaseType.color.copy(alpha = 0.16f),
                 shape = MaterialTheme.shapes.medium
+            )
+            .then(
+                if (installed != null) Modifier.border(1.5.dp, releaseType.color, MaterialTheme.shapes.medium)
+                else Modifier
             )
             .clickable(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically
     ) {
         //直观的版本状态
-        val releaseType = remember { version.platformReleaseType() }
         val displayName = remember { version.platformDisplayName() }
         val downloadCount = remember { version.platformDownloadCount() }
         val date = remember { version.platformDatePublished() }
@@ -392,13 +394,13 @@ private fun AddonVersionListItem(
                 .padding(start = 12.dp, end = 8.dp)
                 .size(34.dp)
                 .clip(shape = CircleShape)
-                .background(releaseType.color.copy(alpha = 0.2f)),
+                .background(releaseType.color),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = releaseType.name.take(1),
                 style = MaterialTheme.typography.labelLarge,
-                color = releaseType.color
+                color = Color.White
             )
         }
 

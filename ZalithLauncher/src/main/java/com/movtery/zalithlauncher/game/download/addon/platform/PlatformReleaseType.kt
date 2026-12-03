@@ -35,7 +35,7 @@ enum class PlatformReleaseType(val curseforgeCode: Int, val textRes: Int, val co
     RELEASE(1, R.string.download_addon_release_type_release, Color(0xFF00AE5C)),
 
     @SerialName("beta")
-    BETA(2, R.string.download_addon_release_type_beta, Color(0xFFDF8225)),
+    BETA(2, R.string.download_addon_release_type_beta, Color(0xFFE6A700)),
 
     @SerialName("alpha")
     ALPHA(3, R.string.download_addon_release_type_alpha, Color(0xFFCA2245));
