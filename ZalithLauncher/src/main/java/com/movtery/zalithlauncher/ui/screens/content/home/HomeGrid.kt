@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.home
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -202,7 +203,7 @@ fun HomeGrid(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(scrollState)
+                .verticalScroll(scrollState, flingBehavior = LenisFling)
                 .padding(6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {

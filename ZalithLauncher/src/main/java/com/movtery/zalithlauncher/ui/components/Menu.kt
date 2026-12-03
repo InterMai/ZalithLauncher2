@@ -449,7 +449,7 @@ fun <E> MenuListLayout(
                                 .fillMaxWidth()
                                 .heightIn(max = maxListHeight)
                                 .padding(vertical = 4.dp),
-                            contentPadding = PaddingValues(horizontal = 4.dp)
+                            contentPadding = PaddingValues(horizontal = 4.dp), flingBehavior = LenisFling
                         ) {
                             items(items) { item ->
                                 MenuListItem(

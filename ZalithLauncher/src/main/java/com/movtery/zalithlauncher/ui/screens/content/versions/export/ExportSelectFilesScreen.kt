@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.versions.export
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -158,7 +159,7 @@ private fun FileSelectorList(
         LazyColumn(
             modifier = modifier
                 .horizontalScroll(rememberScrollState()),
-            contentPadding = PaddingValues(all = 12.dp),
+            contentPadding = PaddingValues(all = 12.dp), flingBehavior = LenisFling,
         ) {
             item {
                 Row(

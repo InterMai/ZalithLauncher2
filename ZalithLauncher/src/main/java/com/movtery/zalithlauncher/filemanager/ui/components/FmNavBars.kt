@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.filemanager.ui.components
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -139,7 +140,7 @@ fun FmNavRail(
         modifier
             .fillMaxHeight()
             .padding(vertical = 8.dp)
-            .verticalScroll(listScroll),
+            .verticalScroll(listScroll, flingBehavior = LenisFling),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

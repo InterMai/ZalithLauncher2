@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download.addon.elements
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
@@ -389,7 +390,7 @@ private fun ResultList(
     LazyColumn(
         modifier = modifier,
         state = state,
-        contentPadding = contentPadding
+        contentPadding = contentPadding, flingBehavior = LenisFling
     ) {
         items(data) { (item, mcmod) ->
             val platform = remember(item) { item.platform() }

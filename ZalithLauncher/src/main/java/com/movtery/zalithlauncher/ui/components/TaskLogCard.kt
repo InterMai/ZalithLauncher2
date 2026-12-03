@@ -91,7 +91,7 @@ fun TaskLogCard(
                 .clip(RoundedCornerShape(8.dp))
                 .background(color = MaterialTheme.colorScheme.surfaceContainer),
             state = listState,
-            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
+            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp), flingBehavior = LenisFling
         ) {
             items(lines) { line ->
                 Text(

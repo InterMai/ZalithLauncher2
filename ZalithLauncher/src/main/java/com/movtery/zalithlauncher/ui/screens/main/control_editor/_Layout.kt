@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.main.control_editor
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -197,7 +198,7 @@ fun <E> InfoLayoutListItem(
                                 .fillMaxWidth()
                                 .heightIn(max = maxListHeight)
                                 .padding(vertical = 4.dp),
-                            contentPadding = PaddingValues(horizontal = 4.dp)
+                            contentPadding = PaddingValues(horizontal = 4.dp), flingBehavior = LenisFling
                         ) {
                             items(items) { item ->
                                 Row(

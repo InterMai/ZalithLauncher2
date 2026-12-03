@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.main.control_editor.edit_translatable
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -148,7 +149,7 @@ fun EditTranslatableTextDialog(
                         .weight(1f, fill = false)
                         .fillMaxWidth(),
                     state = scrollState,
-                    contentPadding = PaddingValues(vertical = 12.dp)
+                    contentPadding = PaddingValues(vertical = 12.dp), flingBehavior = LenisFling
                 ) {
                     item {
                         if (singleLine) {

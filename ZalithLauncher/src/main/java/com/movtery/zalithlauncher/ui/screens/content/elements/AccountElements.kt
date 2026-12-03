@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.elements
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import android.widget.Toast
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.graphics.FilterQuality
@@ -485,7 +486,7 @@ fun LoginMenuDialog(
                         Column(
                             modifier = Modifier
                                 .weight(1f)
-                                .verticalScroll(rememberScrollState())
+                                .verticalScroll(rememberScrollState(), flingBehavior = LenisFling)
                                 .padding(vertical = 12.dp)
                                 .padding(start = 12.dp, end = 6.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -518,7 +519,7 @@ fun LoginMenuDialog(
                                 end = 12.dp,
                                 bottom = 12.dp
                             ),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                            verticalArrangement = Arrangement.spacedBy(12.dp), flingBehavior = LenisFling
                         ) {
                             item {
                                 //添加认证服务器
@@ -1561,7 +1562,7 @@ fun ChangeSkinDialog(
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxHeight()
-                                .verticalScroll(rememberScrollState()),
+                                .verticalScroll(rememberScrollState(), flingBehavior = LenisFling),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             //更换皮肤：选择皮肤图片文件

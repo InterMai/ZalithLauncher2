@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download.addon.search
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -398,7 +399,7 @@ private fun ResultLayout(
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
-        contentPadding = contentPadding
+        contentPadding = contentPadding, flingBehavior = LenisFling
     ) {
         item {
             ResultProjectLayout(

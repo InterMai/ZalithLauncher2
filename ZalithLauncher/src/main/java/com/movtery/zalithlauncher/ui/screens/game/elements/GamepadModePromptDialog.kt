@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.game.elements
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -106,7 +107,7 @@ fun GamepadModePromptDialog(
                     Column(
                         modifier = Modifier
                             .weight(1f, fill = false)
-                            .verticalScroll(rememberScrollState()),
+                            .verticalScroll(rememberScrollState(), flingBehavior = LenisFling),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Text(

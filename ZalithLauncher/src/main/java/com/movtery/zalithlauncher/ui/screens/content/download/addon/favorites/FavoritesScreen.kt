@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download.addon.favorites
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -323,7 +324,7 @@ private fun FavoritesContent(
                         (headerHeightPx + topAppBarState.heightOffset).coerceAtLeast(0f).toDp()
                     }
                 ),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp), flingBehavior = LenisFling
             ) {
                 val entries = viewModel.items
                 if (entries.isEmpty()) {
@@ -396,7 +397,7 @@ private fun FavoritesContent(
                                 length = 32.dp,
                                 direction = EdgeDirection.Horizontal
                             )
-                            .horizontalScroll(state = scrollState)
+                            .horizontalScroll(state = scrollState, flingBehavior = LenisFling)
                             .padding(all = 8.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -455,7 +456,7 @@ private fun FavoritesFilter(
     LazyColumn(
         modifier = modifier,
         contentPadding = PaddingValues(top = 12.dp, end = 12.dp, bottom = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp), flingBehavior = LenisFling
     ) {
         //名称搜索，直接从数据池过滤，无需主动触发
         item {

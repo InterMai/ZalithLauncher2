@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import android.os.Environment
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.horizontalScroll
@@ -375,7 +376,7 @@ private fun LeftMenu(
                 start = 12.dp,
                 top = 12.dp,
                 bottom = 12.dp
-            )
+            ), flingBehavior = LenisFling
         ) {
             items(gamePaths, key = { it.id }) { pathItem ->
                 GamePathItemLayout(
@@ -545,7 +546,7 @@ private fun VersionsLayout(
                             bottom = 12.dp
                         ),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
-                        state = listState,
+                        state = listState, flingBehavior = LenisFling,
                     ) {
                         items(versions, key = { it.toString() }) { version ->
                             VersionItemLayout(
@@ -651,7 +652,7 @@ private fun VersionsLayout(
                                         length = 32.dp,
                                         direction = EdgeDirection.Horizontal
                                     )
-                                    .horizontalScroll(state = scrollState)
+                                    .horizontalScroll(state = scrollState, flingBehavior = LenisFling)
                                     .padding(all = 8.dp),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalAlignment = Alignment.CenterVertically

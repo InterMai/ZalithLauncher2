@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.elements
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import android.app.Activity
 import android.net.Uri
 import android.os.Parcelable
@@ -501,7 +502,7 @@ private fun AccountRefreshFailedDialog(
                     Column(
                         modifier = Modifier
                             .weight(1f, fill = false)
-                            .verticalScroll(rememberScrollState())
+                            .verticalScroll(rememberScrollState(), flingBehavior = LenisFling)
                             .fillMaxWidth()
                     ) {
                         AndroidStringText(

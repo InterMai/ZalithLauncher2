@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.main.control_editor
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.border
@@ -305,7 +306,7 @@ private fun EditorMenuContent(
             .lazyScrollWithBar(listState),
         state = listState,
         contentPadding = PaddingValues(all = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp), flingBehavior = LenisFling
     ) {
         //添加按钮
         item(key = "add_button") {
@@ -663,7 +664,7 @@ private fun ColumnScope.ControlLayerMenu(
             .lazyScrollWithBar(lazyListState),
         state = lazyListState,
         contentPadding = PaddingValues(all = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp), flingBehavior = LenisFling
     ) {
         items(layers, { it.uuid }) { layer ->
             ReorderableItem(

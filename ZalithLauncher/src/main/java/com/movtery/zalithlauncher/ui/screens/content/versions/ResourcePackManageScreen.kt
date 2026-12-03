@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.versions
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
@@ -555,7 +556,7 @@ private fun ResourcePackHeader(
                             direction = EdgeDirection.Horizontal
                         )
                         .widthIn(max = this@BoxWithConstraints.maxWidth / 2)
-                        .horizontalScroll(scrollState),
+                        .horizontalScroll(scrollState, flingBehavior = LenisFling),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     ContentCheckBox(
@@ -628,7 +629,7 @@ private fun ResourcePackList(
                     orientation = Orientation.Vertical,
                 ),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                state = scrollState,
+                state = scrollState, flingBehavior = LenisFling,
             ) {
                 items(list) { pack ->
                     ResourcePackItemLayout(

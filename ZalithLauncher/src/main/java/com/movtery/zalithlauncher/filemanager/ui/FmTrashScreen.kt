@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.filemanager.ui
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import android.content.res.Configuration
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -346,7 +347,7 @@ private fun TrashContent(
                                 modifier = Modifier.fillMaxSize(),
                                 contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 12.dp),
                                 horizontalArrangement = Arrangement.spacedBy(gap),
-                                verticalArrangement = Arrangement.spacedBy(gap)
+                                verticalArrangement = Arrangement.spacedBy(gap), flingBehavior = LenisFling
                             ) {
                                 itemsIndexed(items, key = { _, item -> item.uuid }) { index, item ->
                                     itemContent(item, FmCardPosition.of(index, items.size, columns))
@@ -357,7 +358,7 @@ private fun TrashContent(
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                            verticalArrangement = Arrangement.spacedBy(2.dp), flingBehavior = LenisFling
                         ) {
                             itemsIndexed(items, key = { _, item -> item.uuid }) { index, item ->
                                 itemContent(item, FmCardPosition.of(index, items.size))
@@ -751,7 +752,7 @@ private fun FmTrashSideBar(
         Modifier
             .fillMaxHeight()
             .padding(vertical = 8.dp)
-            .verticalScroll(listScroll),
+            .verticalScroll(listScroll, flingBehavior = LenisFling),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         trashBarActions(list, vm, updateTrashOperation).forEach { action ->

@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.filemanager.ui
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import android.content.Intent
 import android.content.res.Configuration
 import android.net.Uri
@@ -451,7 +452,7 @@ private fun EntryList(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(gap),
-                verticalArrangement = Arrangement.spacedBy(gap)
+                verticalArrangement = Arrangement.spacedBy(gap), flingBehavior = LenisFling
             ) {
                 itemsIndexed(entries, key = { _, entry -> entry.path.toString() }) { index, entry ->
                     itemContent(entry, FmCardPosition.of(index, entries.size, columns))
@@ -463,7 +464,7 @@ private fun EntryList(
             state = listState,
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp)
+            verticalArrangement = Arrangement.spacedBy(2.dp), flingBehavior = LenisFling
         ) {
             itemsIndexed(entries, key = { _, entry -> entry.path.toString() }) { index, entry ->
                 itemContent(entry, FmCardPosition.of(index, entries.size))

@@ -13,10 +13,13 @@
   ~ See the License for the specific language governing permissions and
   ~ limitations under the License.
   -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:autoMirrored="true" android:height="24dp" android:viewportHeight="960" android:viewportWidth="960" android:width="24dp">
-    <group android:translateY="960">
-        <path
-            android:fillColor="#1f1f1f"
-            android:pathData="M534-306 376-464q-3-3-5-7.06-2-4.07-2-8.94 0-4.88 2-8.94t5-7.06l158-158q2-2 4.76-3.5 2.77-1.5 5.92-1.5 6.32 0 10.82 4.12 4.5 4.13 4.5 10.88v328q0 6.75-4.64 10.87-4.63 4.13-10.81 4.13-1.55 0-10.55-5Z" />
-    </group>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:autoMirrored="true">
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M14.5,8.2L14.5,15.8C14.5,16.19 14.27,16.54 13.91,16.7C13.56,16.86 13.15,16.8 12.85,16.55L8.5,12.75C8.21,12.52 8.03,12.17 8.03,11.8C8.03,11.43 8.21,11.08 8.5,10.85L12.85,7.05L12.85,7.05C13,6.83 13.24,6.68 13.5,6.63C13.76,6.59 14.03,6.65 14.25,6.8C14.71,7.12 14.82,7.74 14.5,8.2Z" />
 </vector>

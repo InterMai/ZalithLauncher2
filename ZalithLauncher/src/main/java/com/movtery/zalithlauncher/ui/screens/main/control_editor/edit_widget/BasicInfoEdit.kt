@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.main.control_editor.edit_widget
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -81,7 +82,7 @@ fun EditWidgetInfo(
                 .padding(start = 4.dp, end = 8.dp)
                 .fillMaxSize(),
             contentPadding = PaddingValues(vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp), flingBehavior = LenisFling
         ) {
             when (data) {
                 is ObservableTextData -> {

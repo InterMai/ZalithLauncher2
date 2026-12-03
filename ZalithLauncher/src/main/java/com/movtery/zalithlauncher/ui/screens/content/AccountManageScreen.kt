@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -687,7 +688,7 @@ private fun AccountsLayout(
                     )
                     .clip(MaterialTheme.shapes.extraLarge),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                state = scrollState,
+                state = scrollState, flingBehavior = LenisFling,
             ) {
                 items(accounts, key = { it.uniqueUUID }) { account ->
                     AccountItem(

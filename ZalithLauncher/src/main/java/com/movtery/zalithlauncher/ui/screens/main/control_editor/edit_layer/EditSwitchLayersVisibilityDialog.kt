@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.main.control_editor.edit_layer
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -151,7 +152,7 @@ fun EditSwitchLayersVisibilityDialog(
                             ),
                         state = scrollState,
                         contentPadding = PaddingValues(horizontal = 2.dp, vertical = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        verticalArrangement = Arrangement.spacedBy(12.dp), flingBehavior = LenisFling
                     ) {
                         items(layers) { layer ->
                             LayerVisibilityItem(

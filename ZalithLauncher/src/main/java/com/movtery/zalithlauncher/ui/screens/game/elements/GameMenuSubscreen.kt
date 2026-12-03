@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.game.elements
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -228,7 +229,7 @@ private fun GameActionContent(
         modifier = modifier.lazyScrollWithBar(listState),
         state = listState,
         contentPadding = PaddingValues(all = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp), flingBehavior = LenisFling
     ) {
         //强制关闭
         item {
@@ -528,7 +529,7 @@ private fun ControlOverview(
         modifier = modifier.lazyScrollWithBar(listState),
         state = listState,
         contentPadding = PaddingValues(all = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp), flingBehavior = LenisFling
     ) {
         //切换输入法
         item {
@@ -638,7 +639,7 @@ private fun ControlMouse(
         modifier = modifier.lazyScrollWithBar(listState),
         state = listState,
         contentPadding = PaddingValues(all = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp), flingBehavior = LenisFling
     ) {
         //隐藏虚拟鼠标
         item {
@@ -764,7 +765,7 @@ private fun ControlGamepad(
         modifier = modifier.lazyScrollWithBar(listState),
         state = listState,
         contentPadding = PaddingValues(all = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp), flingBehavior = LenisFling
     ) {
         //手柄控制总开关
         item {
@@ -895,7 +896,7 @@ private fun ControlGesture(
         modifier = modifier.lazyScrollWithBar(listState),
         state = listState,
         contentPadding = PaddingValues(all = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp), flingBehavior = LenisFling
     ) {
         //手势控制
         item {
@@ -1075,7 +1076,7 @@ private fun ControlGyroscope(
         modifier = modifier.lazyScrollWithBar(listState),
         state = listState,
         contentPadding = PaddingValues(all = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp), flingBehavior = LenisFling
     ) {
         //陀螺仪控制
         item {

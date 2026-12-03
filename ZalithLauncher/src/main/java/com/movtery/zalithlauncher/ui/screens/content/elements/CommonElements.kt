@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.elements
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import android.net.Uri
 import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -455,7 +456,7 @@ private fun TaskFlowListColumn(
             modifier = Modifier
                 .fadeEdge(state = scrollState)
                 .weight(1f, fill = false),
-            state = scrollState
+            state = scrollState, flingBehavior = LenisFling
         ) {
             items(tasks, key = { it.task.id }) { task ->
                 InstallingTaskItem(

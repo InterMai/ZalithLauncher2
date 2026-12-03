@@ -387,7 +387,7 @@ fun AnimatedLazyColumn(
         modifier = modifier,
         state = state,
         verticalArrangement = verticalArrangement,
-        contentPadding = contentPadding
+        contentPadding = contentPadding, flingBehavior = LenisFling
     ) {
         AnimatedLazyListScopeImpl(this, isVisible, stagger).content()
     }

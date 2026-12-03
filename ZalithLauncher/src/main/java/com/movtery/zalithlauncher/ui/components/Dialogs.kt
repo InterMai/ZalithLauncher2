@@ -585,7 +585,7 @@ fun <T> SimpleListDialog(
                         modifier = Modifier
                             .fadeEdge(state = state)
                             .weight(1f, fill = false),
-                        state = state
+                        state = state, flingBehavior = LenisFling
                     ) {
                         items(items) { item ->
                             val isCurrent = selectedItem == item

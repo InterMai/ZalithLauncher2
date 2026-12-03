@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.versions
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import android.content.Context
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Canvas
@@ -656,7 +657,7 @@ private fun ServerListHeader(
                             direction = EdgeDirection.Horizontal
                         )
                         .widthIn(max = this@BoxWithConstraints.maxWidth / 2)
-                        .horizontalScroll(scrollState),
+                        .horizontalScroll(scrollState, flingBehavior = LenisFling),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Spacer(modifier = Modifier.width(6.dp))
@@ -707,7 +708,7 @@ private fun ServerListBody(
                 ),
                 contentPadding = PaddingValues(all = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
-                state = scrollState,
+                state = scrollState, flingBehavior = LenisFling,
             ) {
                 items(list) { server ->
                     ServerItem(

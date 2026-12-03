@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.control
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.Orientation
@@ -378,7 +379,7 @@ fun GamepadSpecialArea(
             .padding(horizontal = 2.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         contentPadding = PaddingValues(all = 12.dp),
-        state = scrollState
+        state = scrollState, flingBehavior = LenisFling
     ) {
         //鼠标左键
         item {

@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.splash
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
@@ -118,7 +119,7 @@ private fun ActionMenu(
     ) {
         Column(
             modifier = Modifier
-                .verticalScroll(state = rememberScrollState())
+                .verticalScroll(state = rememberScrollState(), flingBehavior = LenisFling)
                 .weight(1f)
         ) {
             Text(
@@ -172,7 +173,7 @@ private fun UnpackTaskList(
                     orientation = Orientation.Vertical,
                 ),
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-            state = scrollState,
+            state = scrollState, flingBehavior = LenisFling,
         ) {
             items(items) { item ->
                 TaskItem(

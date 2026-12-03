@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.game.elements
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -183,7 +184,7 @@ fun LogBox(
             ) {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    state = scrollState
+                    state = scrollState, flingBehavior = LenisFling
                 ) {
                     items(logList, key = { it.id }) { line ->
                         val textSize = GameSettings.logTextSize.state
@@ -218,7 +219,7 @@ fun LogBox(
                 Column(
                     modifier = Modifier
                         .padding(horizontal = 4.dp, vertical = 12.dp)
-                        .verticalScroll(rememberScrollState()),
+                        .verticalScroll(rememberScrollState(), flingBehavior = LenisFling),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     //关闭

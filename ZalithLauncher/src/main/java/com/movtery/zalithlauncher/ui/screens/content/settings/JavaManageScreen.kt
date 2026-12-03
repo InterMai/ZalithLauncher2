@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.settings
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import android.app.Activity
 import android.content.Context
 import android.net.Uri
@@ -231,7 +232,7 @@ fun JavaManageScreen(
                         orientation = Orientation.Vertical,
                     ),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                state = scrollState,
+                state = scrollState, flingBehavior = LenisFling,
             ) {
                 items(runtimes) { runtime ->
                     JavaRuntimeItem(
@@ -496,7 +497,7 @@ private fun SelectJavaRuntimeDialog(
                                 orientation = Orientation.Vertical,
                             ),
                         state = scrollState,
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                        verticalArrangement = Arrangement.spacedBy(8.dp), flingBehavior = LenisFling
                     ) {
                         items(runtimes) { runtime ->
                             JavaRuntimeItem(

@@ -1,11 +1,12 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="960"
-    android:viewportHeight="960">
-    <group android:translateY="960">
-        <path
-            android:fillColor="#1f1f1f"
-            android:pathData="M100-199q-25 0-42.5-17.5T40-259v-100q0-13 8.5-21.5T70-389q13 0 21.5 8.5T100-359v100h760v-100q0-13 8.5-21.5T890-389q13 0 21.5 8.5T920-359v100q0 25-17.5 42.5T860-199H100Zm195-158q-43 0-69-23.5T200-443q0-43 30.5-69.5T312-539q20 0 39.5 4t33.5 12v-20q0-35-19-54t-54-19q-17 0-32 4.5T252-598q-7 5-15 5t-14-5q-6-5-6-13t6-13q19-15 40.5-22t48.5-7q56 0 85 28.5t29 85.5v158q0 8-6 14t-14 6q-8 0-14-6t-6-14v-23h-4q-14 23-36 35t-51 12Zm23-147q-35 0-55.5 16T242-444q0 24 15 38t41 14q38 0 63-27.5t25-68.5q-12-8-30.5-12t-37.5-4Zm319 147q-29 0-53.5-12T545-401h-2v20q0 8-6 14t-14 6q-8 0-14-6t-6-14v-360q0-8 6-14t14-6q8 0 14 6t6 14v113l-3 40h2q13-20 39-33t56-13q51 0 87.5 39t36.5 99q0 60-36 99.5T637-357Zm-8-241q-38 0-63.5 29.5T540-495q0 44 25.5 72.5T629-394q38 0 64-29t26-73q0-44-26-73t-64-29Z" />
-    </group>
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:strokeColor="#FF000000"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M3,16.5L6,8.5L9,16.5M4.1,13.5L7.9,13.5M13.5,6.5L13.5,16.5M13.5,14C13.5,14.89 13.98,15.72 14.75,16.17C15.52,16.61 16.48,16.61 17.25,16.17C18.02,15.72 18.5,14.89 18.5,14C18.5,13.11 18.02,12.28 17.25,11.83C16.48,11.39 15.52,11.39 14.75,11.83C13.98,12.28 13.5,13.11 13.5,14M3,20.5L21,20.5" />
 </vector>

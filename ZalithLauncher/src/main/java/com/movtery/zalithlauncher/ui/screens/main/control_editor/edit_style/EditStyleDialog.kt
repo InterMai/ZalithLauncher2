@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.main.control_editor.edit_style
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -176,7 +177,7 @@ fun EditButtonStyleDialog(
                                     .fillMaxHeight()
                                     .padding(all = 12.dp)
                                     .weight(0.4f)
-                                    .verticalScroll(rememberScrollState()),
+                                    .verticalScroll(rememberScrollState(), flingBehavior = LenisFling),
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 SingleLineTextCheck(
@@ -339,7 +340,7 @@ private fun StyleConfigEditor(
     LazyColumn(
         modifier = modifier,
         contentPadding = PaddingValues(vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp), flingBehavior = LenisFling
     ) {
         val itemModifier = Modifier
             .fillMaxWidth()

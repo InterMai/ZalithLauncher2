@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.note_weaver.ui
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import com.movtery.zalithlauncher.ui.components.pressScale
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -350,7 +351,7 @@ private fun NoteWeaverLibrary(
                             .fillMaxSize(),
                         state = listState,
                         verticalArrangement = Arrangement.spacedBy(4.dp),
-                        contentPadding = PaddingValues(12.dp)
+                        contentPadding = PaddingValues(12.dp), flingBehavior = LenisFling
                     ) {
                         items(library, key = { it.file.toString() }) { entry ->
                             SongLibraryItem(

@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download.addon.elements
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.animation.AnimatedVisibility
@@ -132,7 +133,7 @@ fun SearchFilter(
     LazyColumn(
         modifier = modifier,
         contentPadding = contentPadding,
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp), flingBehavior = LenisFling
     ) {
         item {
             SuggestionsText(
@@ -334,7 +335,7 @@ private fun <E> SuggestionsText(
                 Column(
                     modifier = Modifier
                         .heightIn(max = 220.dp)
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(rememberScrollState(), flingBehavior = LenisFling)
                 ) {
                     suggestions.forEach { item ->
                         DropdownMenuItem(
@@ -463,7 +464,7 @@ fun <E> FilterListLayout(
                         .fillMaxWidth()
                         .heightIn(max = maxListHeight)
                         .padding(vertical = 4.dp),
-                    contentPadding = PaddingValues(horizontal = 4.dp)
+                    contentPadding = PaddingValues(horizontal = 4.dp), flingBehavior = LenisFling
                 ) {
                     items(items) { item ->
                         val isSelected = selectedItems.contains(item)

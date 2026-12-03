@@ -1,7 +1,10 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:autoMirrored="true" android:height="24dp" android:viewportHeight="960" android:viewportWidth="960" android:width="24dp">
-    <group android:translateY="960">
-        <path
-            android:fillColor="#e3e3e3"
-            android:pathData="M680-270v-420q0-13 8.5-21.5T710-720q13 0 21.5 8.5T740-690v420q0 13-8.5 21.5T710-240q-13 0-21.5-8.5T680-270Zm-460-27v-366q0-14 9-22t21-8q5 0 9 1.5t8 4.5l263 182q7 5 10 11.5t3 13.5q0 7-3 13.5T530-455L267-273q-4 3-8 4.5t-9 1.5q-12 0-21-8t-9-22Z" />
-    </group>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:autoMirrored="true">
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M6,6.4C6.01,6.05 6.2,5.72 6.51,5.55C6.82,5.37 7.19,5.37 7.5,5.55L15.5,11.15C15.79,11.33 15.97,11.65 15.97,12C15.97,12.35 15.79,12.67 15.5,12.85L7.5,18.45C7.19,18.63 6.82,18.63 6.51,18.45C6.2,18.28 6.01,17.95 6,17.6L6,6.4ZM17,6.5C17,5.84 17.54,5.3 18.2,5.3C18.86,5.3 19.4,5.84 19.4,6.5L19.4,17.5C19.4,18.16 18.86,18.7 18.2,18.7C17.54,18.7 17,18.16 17,17.5L17,6.5Z" />
 </vector>

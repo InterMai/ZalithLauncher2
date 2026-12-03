@@ -16,11 +16,9 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="960"
-    android:viewportHeight="960">
-    <group android:translateY="960">
-        <path
-            android:fillColor="#1f1f1f"
-            android:pathData="M480-269 294-157q-8 5-17 4.5t-16-5.5q-7-5-10.5-13t-1.5-18l49-212-164-143q-8-7-9.5-15.5t.5-16.5q2-8 9-13.5t17-6.5l217-19 84-200q4-9 12-13.5t16-4.5q8 0 16 4.5t12 13.5l84 200 217 19q10 1 17 6.5t9 13.5q2 8 .5 16.5T826-544L662-401l49 212q2 10-1.5 18T699-158q-7 5-16 5.5t-17-4.5L480-269Z" />
-    </group>
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M12,3.8C12.34,3.8 12.65,4 12.8,4.3L14.9,8.6L19.6,9.3C19.92,9.36 20.19,9.59 20.3,9.9C20.4,10.21 20.32,10.56 20.1,10.8L16.7,14.2L17.5,18.9C17.58,19.24 17.45,19.6 17.17,19.82C16.89,20.04 16.51,20.07 16.2,19.9L12,17.7L7.8,19.9L7.8,19.9C7.49,20.07 7.11,20.04 6.83,19.82C6.55,19.6 6.42,19.24 6.5,18.9L7.3,14.2L3.9,10.8C3.68,10.56 3.6,10.21 3.7,9.9C3.81,9.59 4.08,9.36 4.4,9.3L9.1,8.6L11.2,4.3C11.35,4 11.66,3.8 12,3.8Z" />
 </vector>

@@ -1,9 +1,12 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="960"
-    android:viewportHeight="960">
-  <path
-      android:pathData="M130,771 L81,414q-5,-32 15.5,-58t52.5,-31l61,435 283,-40h267q-8,21 -24.5,35.5T695,773l-477,66q-33,5 -58,-15t-30,-53ZM320,644q-33,0 -56.5,-23.5T240,564v-364q0,-33 23.5,-56.5T320,120h480q33,0 56.5,23.5T880,200v364q0,33 -23.5,56.5T800,644L320,644ZM320,564h480v-364L320,200v364ZM320,564v-364,364ZM210,760ZM400,360h320v-80L400,280v80ZM400,480h200v-80L400,400v80Z"
-      android:fillColor="#1f1f1f"/>
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:strokeColor="#FF000000"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M5.5,5.5L18.5,5.5C19.03,5.5 19.54,5.71 19.91,6.09C20.29,6.46 20.5,6.97 20.5,7.5L20.5,16.5C20.5,17.03 20.29,17.54 19.91,17.91C19.54,18.29 19.03,18.5 18.5,18.5L5.5,18.5C4.97,18.5 4.46,18.29 4.09,17.91C3.71,17.54 3.5,17.03 3.5,16.5L3.5,7.5C3.5,6.97 3.71,6.46 4.09,6.09C4.46,5.71 4.97,5.5 5.5,5.5M3.5,10L20.5,10M7,14.5L10,14.5" />
 </vector>

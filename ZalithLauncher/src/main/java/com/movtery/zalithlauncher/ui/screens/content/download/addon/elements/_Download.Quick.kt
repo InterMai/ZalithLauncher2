@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download.addon.elements
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -225,7 +226,7 @@ private fun QuickDownloadDialog(
                             ),
                         state = listState,
                         contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                        verticalArrangement = Arrangement.spacedBy(8.dp), flingBehavior = LenisFling
                     ) {
                         items(versions) { version ->
                             val compatibility = request.compatibilityWith(version)

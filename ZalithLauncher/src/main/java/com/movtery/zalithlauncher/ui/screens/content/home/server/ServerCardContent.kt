@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.home.server
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
@@ -860,7 +861,7 @@ private fun VersionPickerDialog(
             ) {
                 LazyColumn(
                     modifier = Modifier.weight(1f, fill = false),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp), flingBehavior = LenisFling
                 ) {
                     items(versions, key = { it.getVersionName() }) { version ->
                         MenuButtonLayout(

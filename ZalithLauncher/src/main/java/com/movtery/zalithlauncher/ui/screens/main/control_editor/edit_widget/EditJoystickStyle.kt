@@ -1,5 +1,6 @@
 package com.movtery.zalithlauncher.ui.screens.main.control_editor.edit_widget
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -53,7 +54,7 @@ fun EditJoystickStyle(
             if (joystickStyles.isNotEmpty()) {
                 LazyVerticalGrid(
                     modifier = Modifier.fillMaxSize(),
-                    columns = GridCells.Adaptive(minSize = 120.dp)
+                    columns = GridCells.Adaptive(minSize = 120.dp), flingBehavior = LenisFling
                 ) {
                     items(joystickStyles) { style ->
                         ChoseStyleItem(

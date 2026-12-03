@@ -18,6 +18,8 @@
 
 package com.movtery.zalithlauncher.ui.theme
 
+import com.movtery.zalithlauncher.ui.components.PressScaleIndication
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.ui.graphics.luminance
 import android.os.Build
 import androidx.compose.foundation.LocalOverscrollFactory
@@ -164,7 +166,9 @@ fun ZalithLauncherTheme(
             colorScheme = currentDisplayScheme,
             motionScheme = MotionScheme.expressive(),
             typography = AppTypography,
-            content = content
-        )
+        ) {
+            // inside the theme so it replaces the default ripple
+            CompositionLocalProvider(LocalIndication provides PressScaleIndication, content = content)
+        }
     }
 }

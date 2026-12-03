@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.main.control_editor.style_cabinet
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.fadeIn
@@ -191,7 +192,7 @@ fun StyleCabinetDialog(
                                     .weight(1f, fill = false)
                                     .fillMaxWidth(),
                                 columns = GridCells.Adaptive(minSize = 120.dp),
-                                contentPadding = PaddingValues(all = 6.dp),
+                                contentPadding = PaddingValues(all = 6.dp), flingBehavior = LenisFling,
                             ) {
                                 items(filtered, key = { it.file.absolutePath }) { item ->
                                     CabinetStyleGridItem(

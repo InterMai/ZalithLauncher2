@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.filemanager.ui.dialogs
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -222,7 +223,7 @@ fun FmSearchResultDialog(
                     .heightIn(max = 360.dp)
                     .lazyScrollWithBar(state = listState)
                     .weight(1f, fill = false),
-                state = listState
+                state = listState, flingBehavior = LenisFling
             ) {
                 items(searchUi.hits, key = { it.path.toString() }) { hit ->
                     SearchResultRow(

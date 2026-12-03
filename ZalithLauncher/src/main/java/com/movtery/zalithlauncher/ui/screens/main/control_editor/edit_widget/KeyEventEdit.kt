@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.main.control_editor.edit_widget
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -77,7 +78,7 @@ fun KeyEventEdit(
             .then(modifier),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         contentPadding = PaddingValues(vertical = 12.dp),
-        state = scrollState,
+        state = scrollState, flingBehavior = LenisFling,
     ) {
         item {
             InfoLayoutTextItem(

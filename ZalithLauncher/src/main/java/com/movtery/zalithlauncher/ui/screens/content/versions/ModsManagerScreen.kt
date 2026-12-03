@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.versions
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
@@ -1030,7 +1031,7 @@ private fun ModsActionsHeader(
                             direction = EdgeDirection.Horizontal
                         )
                         .widthIn(max = this@BoxWithConstraints.maxWidth / 2)
-                        .horizontalScroll(scrollState),
+                        .horizontalScroll(scrollState, flingBehavior = LenisFling),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     val taskBuilder = rememberMultipleUriImportTaskBuilder(
@@ -1102,7 +1103,7 @@ private fun ModsList(
                 ),
             contentPadding = PaddingValues(all = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
-            state = scrollState,
+            state = scrollState, flingBehavior = LenisFling,
         ) {
             if (!hasModLoader) {
                 item(key = "warning_no_modloader") {

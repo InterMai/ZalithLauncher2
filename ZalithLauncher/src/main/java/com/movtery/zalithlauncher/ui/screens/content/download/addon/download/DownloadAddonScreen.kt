@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download.addon.download
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -523,7 +524,7 @@ private fun Versions(
                         .fillMaxWidth()
                         .weight(1f),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                    state = scrollState
+                    state = scrollState, flingBehavior = LenisFling
                 ) {
                     items(
                         items = versions.result,
@@ -584,7 +585,7 @@ private fun ProjectInfo(
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(all = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        verticalArrangement = Arrangement.spacedBy(12.dp), flingBehavior = LenisFling
                     ) {
                         //图标、标题、简介的骨架
                         item {
@@ -636,7 +637,7 @@ private fun ProjectInfo(
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(all = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        verticalArrangement = Arrangement.spacedBy(12.dp), flingBehavior = LenisFling
                     ) {
                         //图标、标题、简介
                         item {

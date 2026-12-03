@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download.game
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
@@ -263,7 +264,7 @@ fun <E> AddonListLayout(
                                 .fillMaxWidth()
                                 .heightIn(max = maxListHeight)
                                 .padding(vertical = 4.dp),
-                            contentPadding = PaddingValues(horizontal = 4.dp)
+                            contentPadding = PaddingValues(horizontal = 4.dp), flingBehavior = LenisFling
                         ) {
                             items(items) { item ->
                                 AddonListItem(

@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
@@ -310,7 +311,7 @@ private fun FilesLayout(
                             orientation = Orientation.Vertical,
                         ),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                    state = scrollState,
+                    state = scrollState, flingBehavior = LenisFling,
                 ) {
                     items(files, key = { it.absolutePath }) { file ->
                         FileItem(

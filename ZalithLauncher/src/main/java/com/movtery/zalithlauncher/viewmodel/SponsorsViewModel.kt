@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.viewmodel
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -416,7 +417,7 @@ fun SponsorsDialog(
                                             .weight(1f, fill = false),
                                         state = state,
                                         contentPadding = PaddingValues(all = 12.dp),
-                                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                                        verticalArrangement = Arrangement.spacedBy(12.dp), flingBehavior = LenisFling
                                     ) {
                                         items(operation.data.sponsors) { sponsor ->
                                             SponsorItem(
@@ -516,7 +517,7 @@ private fun LastMonthReportDialog(
                             .weight(1f, fill = false),
                         state = state,
                         contentPadding = PaddingValues(all = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        verticalArrangement = Arrangement.spacedBy(12.dp), flingBehavior = LenisFling
                     ) {
                         items(report.list) { sponsor ->
                             SponsorItem(

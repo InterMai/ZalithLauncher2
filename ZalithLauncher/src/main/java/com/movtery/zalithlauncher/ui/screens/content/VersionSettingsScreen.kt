@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -183,7 +184,7 @@ private fun TabMenu(
             .width(IntrinsicSize.Min)
             .padding(start = 8.dp)
             .animated(ctx, from = AnimatedDirection.Left)
-            .verticalScroll(scrollState),
+            .verticalScroll(scrollState, flingBehavior = LenisFling),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Spacer(modifier = Modifier.height(12.dp))

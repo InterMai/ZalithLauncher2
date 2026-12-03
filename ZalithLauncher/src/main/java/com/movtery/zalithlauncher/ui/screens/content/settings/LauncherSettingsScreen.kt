@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.settings
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.animation.AnimatedVisibility
@@ -571,7 +572,7 @@ private fun CustomThemeDialog(
                                         orientation = Orientation.Vertical,
                                     ),
                                 verticalArrangement = Arrangement.spacedBy(12.dp),
-                                state = scrollState,
+                                state = scrollState, flingBehavior = LenisFling,
                             ) {
                                 //标题
                                 item {

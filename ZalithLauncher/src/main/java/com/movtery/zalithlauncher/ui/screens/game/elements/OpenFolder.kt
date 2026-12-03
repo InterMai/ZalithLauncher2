@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.game.elements
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -242,7 +243,7 @@ fun OpenFolderLayer(
                                     ),
                                 verticalArrangement = Arrangement.spacedBy(12.dp),
                                 contentPadding = PaddingValues(all = 12.dp),
-                                state = scrollState,
+                                state = scrollState, flingBehavior = LenisFling,
                             ) {
                                 items(files) { file ->
                                     FileItem(

@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.versions.elements
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import android.content.Context
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
@@ -318,7 +319,7 @@ private fun ModsUpdateListDialog(
                             ),
                         state = scrollState,
                         verticalArrangement = Arrangement.spacedBy(12.dp),
-                        contentPadding = PaddingValues(vertical = 12.dp)
+                        contentPadding = PaddingValues(vertical = 12.dp), flingBehavior = LenisFling
                     ) {
                         items(manifests) { entry ->
                             ModsUpdateEntryItem(

@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.versions
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import com.movtery.zalithlauncher.ui.components.pressScale
 import android.content.ContentResolver
 import android.content.ContentUris
@@ -678,7 +679,7 @@ private fun ScreenshotHeader(
                                 direction = EdgeDirection.Horizontal
                             )
                             .widthIn(max = this@BoxWithConstraints.maxWidth / 2)
-                            .horizontalScroll(scrollState),
+                            .horizontalScroll(scrollState, flingBehavior = LenisFling),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         IconButton(
@@ -748,7 +749,7 @@ private fun ScreenshotGrid(
                 modifier = modifier,
                 contentPadding = PaddingValues(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp), flingBehavior = LenisFling
             ) {
                 items(items) { info ->
                     ScreenshotItemLayout(

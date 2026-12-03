@@ -132,7 +132,7 @@ fun defaultRichTextStyle(
                     color = codeBackground,
                     shape = MaterialTheme.shapes.small
                 ).horizontalScroll(
-                    state = rememberScrollState()
+                    state = rememberScrollState(), flingBehavior = LenisFling
                 ),
             textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
             padding = 8.sp

@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.main.control_editor.edit_widget
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
@@ -182,7 +183,7 @@ private fun ChoseLayersLayout(
                     )
                     .padding(vertical = 4.dp),
                 contentPadding = PaddingValues(horizontal = 4.dp),
-                state = listState
+                state = listState, flingBehavior = LenisFling
             ) {
                 items(layers) { layer ->
                     SelectLayerListItem(

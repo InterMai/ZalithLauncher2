@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download.game
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.Orientation
@@ -373,7 +374,7 @@ private fun VersionHeader(
                             direction = EdgeDirection.Horizontal
                         )
                         .widthIn(max = this@BoxWithConstraints.maxWidth / 5 * 3) //3/5
-                        .horizontalScroll(scrollState),
+                        .horizontalScroll(scrollState, flingBehavior = LenisFling),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
@@ -479,7 +480,7 @@ private fun VersionList(
             orientation = Orientation.Vertical,
         ),
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-        state = scrollState,
+        state = scrollState, flingBehavior = LenisFling,
     ) {
         items(versions) { version ->
             VersionItemLayout(

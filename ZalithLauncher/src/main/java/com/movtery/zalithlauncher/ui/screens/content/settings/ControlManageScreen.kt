@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.settings
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.horizontalScroll
@@ -482,7 +483,7 @@ private fun ControlLayoutList(
                             orientation = Orientation.Vertical,
                         ),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                    state = scrollState,
+                    state = scrollState, flingBehavior = LenisFling,
                 ) {
                     items(dataList) { data ->
                         ControlLayoutItem(
@@ -532,7 +533,7 @@ private fun ControlListHeader(
                 )
                 .then(
                     modifier
-                        .horizontalScroll(state = scrollState)
+                        .horizontalScroll(state = scrollState, flingBehavior = LenisFling)
                         .padding(all = 8.dp)
                 ),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -707,7 +708,7 @@ private fun ControlLayoutInfo(
             LazyColumn(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
-                contentPadding = PaddingValues(all = 12.dp)
+                contentPadding = PaddingValues(all = 12.dp), flingBehavior = LenisFling
             ) {
                 item {
                     ControlInfoItem(

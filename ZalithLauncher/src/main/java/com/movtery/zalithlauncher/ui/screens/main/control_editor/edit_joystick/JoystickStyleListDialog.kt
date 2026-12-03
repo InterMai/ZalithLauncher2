@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.main.control_editor.edit_joystick
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
@@ -135,7 +136,7 @@ fun JoystickStyleListDialog(
                                 .animateContentSize(),
                             state = scrollState,
                             contentPadding = PaddingValues(vertical = 12.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                            verticalArrangement = Arrangement.spacedBy(12.dp), flingBehavior = LenisFling
                         ) {
                             items(styles) { style ->
                                 JoystickStyleItem(

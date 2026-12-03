@@ -69,7 +69,7 @@ fun Button(
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit
 ) = M3Button(
-    onClick = onClick, modifier = modifier.pressScale(enabled), enabled = enabled, shape = shape,
+    onClick = onClick, modifier = modifier, enabled = enabled, shape = shape,
     colors = colors, elevation = elevation, border = border, contentPadding = contentPadding,
     interactionSource = interactionSource, content = content
 )
@@ -87,7 +87,7 @@ fun FilledTonalButton(
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit
 ) = M3FilledTonalButton(
-    onClick = onClick, modifier = modifier.pressScale(enabled), enabled = enabled, shape = shape,
+    onClick = onClick, modifier = modifier, enabled = enabled, shape = shape,
     colors = colors, elevation = elevation, border = border, contentPadding = contentPadding,
     interactionSource = interactionSource, content = content
 )
@@ -105,7 +105,7 @@ fun OutlinedButton(
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit
 ) = M3OutlinedButton(
-    onClick = onClick, modifier = modifier.pressScale(enabled), enabled = enabled, shape = shape,
+    onClick = onClick, modifier = modifier, enabled = enabled, shape = shape,
     colors = colors, elevation = elevation, border = border, contentPadding = contentPadding,
     interactionSource = interactionSource, content = content
 )
@@ -123,7 +123,7 @@ fun TextButton(
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit
 ) = M3TextButton(
-    onClick = onClick, modifier = modifier.pressScale(enabled), enabled = enabled, shape = shape,
+    onClick = onClick, modifier = modifier, enabled = enabled, shape = shape,
     colors = colors, elevation = elevation, border = border, contentPadding = contentPadding,
     interactionSource = interactionSource, content = content
 )
@@ -138,6 +138,6 @@ fun IconButton(
     shape: Shape = IconButtonDefaults.standardShape,
     content: @Composable () -> Unit
 ) = M3IconButton(
-    onClick = onClick, modifier = modifier.pressScale(enabled), enabled = enabled, colors = colors,
+    onClick = onClick, modifier = modifier, enabled = enabled, colors = colors,
     interactionSource = interactionSource, shape = shape, content = content
 )

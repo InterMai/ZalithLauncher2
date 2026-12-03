@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.main.control_editor.edit_widget
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
@@ -244,7 +245,7 @@ fun EditWidgetDialog(
                                         state = scrollState,
                                         direction = EdgeDirection.Horizontal
                                     )
-                                    .horizontalScroll(state = scrollState),
+                                    .horizontalScroll(state = scrollState, flingBehavior = LenisFling),
                                 horizontalArrangement = Arrangement.spacedBy(16.dp)
                             ) {
                                 FilledTonalButton(
@@ -285,7 +286,7 @@ private fun EditWidgetTabLayout(
     navigateTo: (TitledNavKey) -> Unit
 ) {
     Column(
-        modifier = modifier.verticalScroll(rememberScrollState()),
+        modifier = modifier.verticalScroll(rememberScrollState(), flingBehavior = LenisFling),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Spacer(modifier = Modifier.height(12.dp))

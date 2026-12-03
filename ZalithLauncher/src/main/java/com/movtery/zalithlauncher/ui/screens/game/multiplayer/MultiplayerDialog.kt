@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.game.multiplayer
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
@@ -327,7 +328,7 @@ private fun WaitingUI(
     var guestOperation by remember { mutableStateOf<GuestWaitingOperation>(GuestWaitingOperation.None) }
 
     Box(
-        modifier = modifier.verticalScroll(scrollState),
+        modifier = modifier.verticalScroll(scrollState, flingBehavior = LenisFling),
         contentAlignment = Alignment.Center
     ) {
         Column(
@@ -544,7 +545,7 @@ private fun ProfileListPanel(
                     orientation = Orientation.Vertical,
                 ),
             verticalArrangement = Arrangement.spacedBy(8.dp),
-            state = scrollState,
+            state = scrollState, flingBehavior = LenisFling,
         ) {
             items(items = profiles, key = { it.toString() }) { profile ->
                 TerracottaProfileLayout(

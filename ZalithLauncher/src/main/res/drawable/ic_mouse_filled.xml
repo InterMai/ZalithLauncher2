@@ -16,11 +16,10 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="960"
-    android:viewportHeight="960">
-    <group android:translateY="960">
-        <path
-            android:fillColor="#1f1f1f"
-            android:pathData="M480-80q-117 0-198.5-81.5T200-360v-200h560v200q0 117-81.5 198.5T480-80ZM200-620q0-108 71.5-187.5T450-898v278H200Zm310 0v-278q107 11 178.5 90.5T760-620H510Z" />
-    </group>
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FF000000"
+        android:fillType="evenOdd"
+        android:pathData="M12,3.5C13.59,3.5 15.12,4.13 16.24,5.26C17.37,6.38 18,7.91 18,9.5L18,14.5C18,16.64 16.86,18.62 15,19.7C13.14,20.77 10.86,20.77 9,19.7C7.14,18.62 6,16.64 6,14.5L6,9.5C6,7.91 6.63,6.38 7.76,5.26C8.88,4.13 10.41,3.5 12,3.5ZM11.2,6.2L11.2,10.5C11.2,10.94 11.56,11.3 12,11.3C12.44,11.3 12.8,10.94 12.8,10.5L12.8,6.2C12.8,5.76 12.44,5.4 12,5.4C11.56,5.4 11.2,5.76 11.2,6.2Z" />
 </vector>

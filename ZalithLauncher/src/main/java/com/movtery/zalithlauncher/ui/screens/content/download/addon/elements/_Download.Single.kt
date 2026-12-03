@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download.addon.elements
 
+import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.annotation.StringRes
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
@@ -311,7 +312,7 @@ private fun DownloadDialog(
                                         ),
                                     contentPadding = PaddingValues(vertical = 8.dp),
                                     verticalArrangement = Arrangement.spacedBy(12.dp),
-                                    state = listState
+                                    state = listState, flingBehavior = LenisFling
                                 ) {
                                     dependencies.takeIf { it.isNotEmpty() }?.let { dependencies ->
                                         dependencyLayout(
@@ -438,7 +439,7 @@ private fun ChoseGameVersionLayout(
             ),
             contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
-            state = listState
+            state = listState, flingBehavior = LenisFling
         ) {
             items(versions) { version ->
                 SelectVersionListItem(
