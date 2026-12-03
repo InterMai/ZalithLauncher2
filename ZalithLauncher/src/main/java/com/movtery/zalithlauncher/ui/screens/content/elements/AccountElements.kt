@@ -1642,15 +1642,8 @@ fun ChangeSkinDialog(
                             if (account.isLocalAccount()) {
                                 LocalCapeGallery(
                                     selected = localCape,
-                                    onSelect = { bytes ->
-                                        val file = account.getCapeFile()
-                                        if (bytes == null) file.delete() else {
-                                            file.parentFile?.mkdirs()
-                                            file.writeBytes(bytes)
-                                        }
-                                        localCape = bytes
-                                        AccountsManager.refreshWardrobe()
-                                    }
+                                    // only staged here; written to the account when Confirm is pressed
+                                    onSelect = { bytes -> localCape = bytes }
                                 )
                             }
 
@@ -1703,6 +1696,15 @@ fun ChangeSkinDialog(
 
                                 if (capeState is ChangeCape.ChangeCapeData) {
                                     onApplyCape(capeState.cape)
+                                }
+
+                                if (localCapeChanged) {
+                                    val file = account.getCapeFile()
+                                    if (localCape == null) file.delete() else {
+                                        file.parentFile?.mkdirs()
+                                        file.writeBytes(localCape!!)
+                                    }
+                                    AccountsManager.refreshWardrobe()
                                 }
 
                                 onDismissRequest()

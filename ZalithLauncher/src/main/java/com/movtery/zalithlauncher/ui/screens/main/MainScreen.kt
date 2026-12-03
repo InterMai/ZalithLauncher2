@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.main
 
+import androidx.compose.foundation.layout.widthIn
 import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.animation.AnimatedVisibility
@@ -74,7 +75,6 @@ import androidx.compose.ui.unit.dp
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.entryProvider
-import com.movtery.zalithlauncher.BuildKeys
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.coroutine.TaskSystem
 import com.movtery.zalithlauncher.game.version.installed.Version
@@ -342,14 +342,7 @@ private fun <E: TitledNavKey> TopBar(
                 val maxLines = 1
 
                 if (parent == null) {
-                    if (festivals.isEmpty()) {
-                        Text(
-                            text = BuildKeys.LAUNCHER_IDENTIFIER,
-                            style = style,
-                            softWrap = softWarp,
-                            maxLines = maxLines
-                        )
-                    } else {
+                    if (festivals.isNotEmpty()) {
                         FestivalTitleText(
                             festivals = festivals,
                             style = style,
@@ -377,7 +370,13 @@ private fun <E: TitledNavKey> TopBar(
                     .constrainAs(endButtons) {
                         top.linkTo(parent.top)
                         bottom.linkTo(parent.bottom)
-                        end.linkTo(parent.end, margin = 12.dp)
+                        if (parentRes == null) {
+                            //home screen: the four buttons sit centered
+                            start.linkTo(parent.start)
+                            end.linkTo(parent.end)
+                        } else {
+                            end.linkTo(parent.end, margin = 12.dp)
+                        }
                     },
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -409,13 +408,15 @@ private fun <E: TitledNavKey> TopBar(
                     }
                 }
 
-                IconButton(
-                    onClick = openFileManager
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_folder_filled),
-                        contentDescription = null
-                    )
+                Box(Modifier.widthIn(min = TopBarCellWidth), contentAlignment = Alignment.Center) {
+                    IconButton(
+                        onClick = openFileManager
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_folder_filled),
+                            contentDescription = null
+                        )
+                    }
                 }
 
                 TopBarRailItem(
@@ -449,6 +450,8 @@ private fun <E: TitledNavKey> TopBar(
     }
 }
 
+private val TopBarCellWidth = 56.dp
+
 @Composable
 private fun TopBarRailItem(
     selected: Boolean,
@@ -459,7 +462,7 @@ private fun TopBarRailItem(
     textStyle: TextStyle = MaterialTheme.typography.labelMedium
 ) {
     TextRailItem(
-        modifier = modifier,
+        modifier = modifier.widthIn(min = TopBarCellWidth),
         onClick = onClick,
         text = {
             AnimatedVisibility(visible = selected) {

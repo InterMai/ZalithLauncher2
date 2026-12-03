@@ -233,6 +233,9 @@ class ActionMenuDragState(
      * @return 指定侧停泊槽内容区域的位置（父容器坐标）
      */
     fun landingOf(side: ActionMenuSide): Offset {
+        if (side == ActionMenuSide.CENTER) {
+            return Offset((parentWidthPx - (menuSpanPx - outerPaddingPx)) / 2f, outerPaddingPx)
+        }
         val physicallyLeft = if (isRtl) side == ActionMenuSide.END else side == ActionMenuSide.START
         val x = if (physicallyLeft) outerPaddingPx else parentWidthPx - menuSpanPx
         return Offset(x, outerPaddingPx)
@@ -265,12 +268,13 @@ class ActionMenuDragState(
         if (!floating) return
         val finger = position - parentOrigin
         cardPosition = cardPositionAtGrab + (finger - fingerAtGrab)
-        //以手指位置是否处于屏幕物理左半侧来判断预览停泊侧
-        val physicalLeft = finger.x < parentWidthPx / 2f
-        val side = if (isRtl) {
-            if (physicalLeft) ActionMenuSide.END else ActionMenuSide.START
-        } else {
-            if (physicalLeft) ActionMenuSide.START else ActionMenuSide.END
+        //手指位于屏幕左/中/右三分之一来判断预览停泊侧
+        val physicalLeft = finger.x < parentWidthPx / 3f
+        val physicalRight = finger.x > parentWidthPx * 2f / 3f
+        val side = when {
+            !physicalLeft && !physicalRight -> ActionMenuSide.CENTER
+            isRtl == physicalLeft -> ActionMenuSide.END
+            else -> ActionMenuSide.START
         }
         if (side != previewSide) {
             previewSide = side
@@ -328,6 +332,7 @@ class ActionMenuDragState(
      */
     private fun previewShiftTargetOf(side: ActionMenuSide): Float = when {
         side == dockedSide -> 0f
+        side == ActionMenuSide.CENTER || dockedSide == ActionMenuSide.CENTER -> 0f
         dockedSide == ActionMenuSide.END -> menuSpanPx
         else -> -menuSpanPx
     }

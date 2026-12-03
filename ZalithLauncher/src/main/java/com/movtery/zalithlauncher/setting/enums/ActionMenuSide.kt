@@ -25,5 +25,7 @@ enum class ActionMenuSide {
     /** 停泊于阅读方向起始侧 */
     START,
     /** 停泊于阅读方向末尾侧 */
-    END
+    END,
+    /** 停泊于屏幕中间，内容区隐藏 */
+    CENTER
 }

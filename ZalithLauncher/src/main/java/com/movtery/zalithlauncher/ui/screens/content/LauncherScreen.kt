@@ -18,6 +18,10 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -200,7 +204,7 @@ fun LauncherScreen(
                     Spacer(modifier = Modifier.weight(ActionMenuWeight))
                 }
 
-                CompositionLocalProvider(
+                if (dockedSide != ActionMenuSide.CENTER) CompositionLocalProvider(
                     LocalUriHandler provides object : UriHandler {
                         override fun openUri(uri: String) {
                             onOpenLink(uri)
@@ -284,58 +288,6 @@ private fun ContentMenu(
                 .fillMaxSize()
                 .animated(ctx)
         )
-    }
-}
-
-@Composable
-private fun AccountAvatarRow(
-    modifier: Modifier = Modifier,
-    avatarSize: Dp = 48.dp,
-    placeholderSize: Dp = 40.dp,
-    textSpacer: Dp = 4.dp,
-    refreshKey: Any? = null,
-) {
-    val account0 by AccountsManager.currentAccountFlow.collectAsStateWithLifecycle()
-    val account = account0
-
-    Row(
-        modifier = modifier.padding(all = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        if (account != null) {
-            PlayerFace(
-                modifier = Modifier.padding(horizontal = 4.dp),
-                account = account,
-                avatarSize = avatarSize,
-                refreshKey = refreshKey
-            )
-        } else {
-            Icon(
-                modifier = Modifier
-                    .padding(start = 8.dp, end = 4.dp, top = 2.dp, bottom = 2.dp)
-                    .size(placeholderSize),
-                painter = painterResource(R.drawable.ic_add),
-                contentDescription = null
-            )
-        }
-
-        Column(
-            horizontalAlignment = Alignment.Start,
-            verticalArrangement = Arrangement.spacedBy(textSpacer)
-        ) {
-            Text(
-                text = account?.username ?: stringResource(R.string.account_add_new_account),
-                maxLines = 1,
-                style = MaterialTheme.typography.titleSmall
-            )
-            if (account != null) {
-                Text(
-                    text = getAccountTypeName(account),
-                    style = MaterialTheme.typography.labelSmall
-                )
-            }
-        }
     }
 }
 
@@ -508,6 +460,7 @@ private fun VersionsContent(
 @Composable
 private fun PetModelContent(
     dockedSide: ActionMenuSide,
+    onAccountClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val account by AccountsManager.currentAccountFlow.collectAsStateWithLifecycle()
@@ -517,7 +470,11 @@ private fun PetModelContent(
     // 偏航角符号与停泊侧相反，让模型面向屏幕内容一侧
     val (yaw, lightAzimuth) = remember(dockedSide, isRtl) {
         fun sum(base: Float): Float {
-            return ((if (dockedSide == ActionMenuSide.START) base else -base) * (if (isRtl) -1 else 1))
+            return when (dockedSide) {
+                ActionMenuSide.CENTER -> 0f
+                ActionMenuSide.START -> base
+                ActionMenuSide.END -> -base
+            } * (if (isRtl) -1 else 1)
         }
         Math.toRadians(sum(35f).toDouble()).toFloat() to sum(20f)
     }
@@ -538,17 +495,39 @@ private fun PetModelContent(
         }
     }
 
-    PetModelView(
-        modifier = modifier,
-        skin = skinBytes,
-        cape = capeBytes,
-        arm = armModel,
-        yaw = yaw,
-        lightAzimuth = lightAzimuth,
-        animation = PetAnimation.Idle,
-        tapReaction = PetTapReaction.Interact,
-        dragYaw = true
-    )
+    Box(modifier = modifier) {
+        PetModelView(
+            modifier = Modifier.fillMaxSize(),
+            skin = skinBytes,
+            cape = capeBytes,
+            arm = armModel,
+            yaw = yaw,
+            lightAzimuth = lightAzimuth,
+            animation = PetAnimation.Idle,
+            tapReaction = PetTapReaction.Interact,
+            dragYaw = true
+        )
+
+        //like the in-game name tag: white text on a translucent dark box, tap to switch account
+        Text(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = 8.dp)
+                .guideNode(
+                    key = GuideKeys.Main.Step.Account,
+                    holeShape = RoundedCornerShape(4.dp),
+                    preferSide = GuideSide.Below
+                )
+                .clip(RoundedCornerShape(4.dp))
+                .background(Color.Black.copy(alpha = 0.4f))
+                .clickable(onClick = onAccountClick)
+                .padding(horizontal = 8.dp, vertical = 3.dp),
+            text = account?.username ?: stringResource(R.string.account_add_new_account),
+            color = Color.White,
+            maxLines = 1,
+            style = MaterialTheme.typography.titleSmall
+        )
+    }
 }
 
 @Composable
@@ -582,6 +561,7 @@ private fun ActionMenuContent(
                     height = Dimension.fillToConstraints
                 },
             dockedSide = dockedSide,
+            onAccountClick = toAccountManageScreen,
         )
 
         Column(
@@ -592,27 +572,10 @@ private fun ActionMenuContent(
                 },
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            val accShape = rememberSettingsCardShape(CardPosition.Top)
-            val bottomShape = rememberSettingsCardShape(CardPosition.Bottom)
-
-            BackgroundCard(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .guideNode(
-                        key = GuideKeys.Main.Step.Account,
-                        holeShape = accShape,
-                        preferSide = GuideSide.Below
-                    ),
-                shape = accShape,
-                onClick = toAccountManageScreen,
-            ) {
-                AccountAvatarRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    avatarSize = 38.dp,
-                    placeholderSize = 34.dp,
-                    textSpacer = 0.dp,
-                )
-            }
+            //symmetric pill: icon card rounded on the start side, play card on the end side
+            val startShape = remember { RoundedCornerShape(topStart = 28.dp, bottomStart = 28.dp, topEnd = 4.dp, bottomEnd = 4.dp) }
+            val endShape = remember { RoundedCornerShape(topStart = 4.dp, bottomStart = 4.dp, topEnd = 28.dp, bottomEnd = 28.dp) }
+            val bottomShape = rememberSettingsCardShape(CardPosition.Single)
 
             val isRefreshing by VersionsManager.isRefreshing.collectAsStateWithLifecycle()
             val version0 by VersionsManager.currentVersion.collectAsStateWithLifecycle()
@@ -648,7 +611,7 @@ private fun ActionMenuContent(
                     version?.let {
                         BackgroundCard(
                             modifier = Modifier.fillMaxHeight(),
-                            shape = rememberSettingsCardShape(CardPosition.BottomStart),
+                            shape = startShape,
                         ) {
                             Box(
                                 modifier = Modifier
@@ -685,7 +648,7 @@ private fun ActionMenuContent(
                         shape = if (version == null) {
                             bottomShape
                         } else {
-                            rememberSettingsCardShape(CardPosition.BottomEnd)
+                            endShape
                         },
                     ) {
                         VersionsContent(
