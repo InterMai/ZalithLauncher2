@@ -89,9 +89,12 @@ jobs:
       - name: Build APK for ${{ matrix.arch }}
         run: |
           chmod +x gradlew
+          extra=""
           for attempt in 1 2 3; do
-            ./gradlew ZalithLauncher:assemble${{ inputs.variant }} -Darch=${{ matrix.arch }} && exit 0
-            echo "Attempt $attempt failed, retrying"; sleep 20
+            ./gradlew $extra ZalithLauncher:assemble${{ inputs.variant }} -Darch=${{ matrix.arch }} && exit 0
+            # Gradle remembers a failed plugin lookup, so later attempts must bypass that cache
+            extra="--refresh-dependencies"
+            echo "Attempt $attempt failed, retrying"; sleep 30
           done
           exit 1
 
