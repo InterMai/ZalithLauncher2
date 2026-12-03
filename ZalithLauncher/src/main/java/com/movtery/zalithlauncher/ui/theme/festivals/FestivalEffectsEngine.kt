@@ -236,7 +236,7 @@ class FestivalEffectsEngine : TextureView.SurfaceTextureListener {
     private fun onFrame(frameNanos: Long) {
         if (!running) return
 
-        // 60fps
+        // follows the display refresh rate
         val deltaNanos = framePacer.onVsync(frameNanos)
         if (deltaNanos != null && active && surfaceReady && effects.isNotEmpty()) {
             val deltaSeconds = (deltaNanos / 1_000_000_000f).coerceIn(0f, MAX_DELTA)

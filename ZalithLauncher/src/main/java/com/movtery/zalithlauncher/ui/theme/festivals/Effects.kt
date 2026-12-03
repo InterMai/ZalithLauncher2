@@ -99,11 +99,11 @@ fun FestivalEffects(
     // 效果运行期间保持当前刷新率
     val context = LocalContext.current
     DisposableEffect(inForeground) {
+        val display = context.getSystemService(DisplayManager::class.java)
+            ?.getDisplay(Display.DEFAULT_DISPLAY)
+        val maxRate = display?.supportedModes?.maxOfOrNull { it.refreshRate } ?: 0f
         if (inForeground) {
-            val display = context.getSystemService(DisplayManager::class.java)
-                ?.getDisplay(Display.DEFAULT_DISPLAY)
-
-            val rate = display?.mode?.refreshRate ?: 0f
+            val rate = maxRate
             val window = context.findActivityWindow()
             if (window != null && rate > 0f) {
                 window.attributes = window.attributes.apply {
@@ -114,8 +114,9 @@ fun FestivalEffects(
         onDispose {
             val window = context.findActivityWindow()
             if (window != null && window.attributes.preferredRefreshRate != 0f) {
+                // keep the highest rate the launcher asked for; 0 would let the system drop to 60Hz
                 window.attributes = window.attributes.apply {
-                    preferredRefreshRate = 0f
+                    preferredRefreshRate = maxRate
                 }
             }
         }

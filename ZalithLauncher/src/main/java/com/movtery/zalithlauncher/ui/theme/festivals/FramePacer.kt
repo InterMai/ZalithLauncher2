@@ -19,7 +19,7 @@
 package com.movtery.zalithlauncher.ui.theme.festivals
 
 /**
- * 帧步进限制器：以 60fps 为上限，决定每个 vsync 是否步进渲染。
+ * 帧步进限制器：以 240fps 为上限（不再限制 60fps），决定每个 vsync 是否步进渲染。
  *
  * 在高于 60Hz 的屏幕上跳过多余的 vsync；判定采用余量携带方式，
  * 使 90Hz 等非整数倍刷新率的屏幕也能平均保持 60fps。
@@ -57,6 +57,6 @@ internal class FramePacer(
     }
 
     companion object {
-        const val DEFAULT_TARGET_FRAME_NANOS = 1_000_000_000L / 60L
+        const val DEFAULT_TARGET_FRAME_NANOS = 1_000_000_000L / 240L
     }
 }
