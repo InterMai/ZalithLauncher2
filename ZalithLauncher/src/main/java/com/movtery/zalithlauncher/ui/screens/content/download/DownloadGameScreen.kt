@@ -18,6 +18,11 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download
 
+import com.movtery.zalithlauncher.ui.components.FilledTonalButton
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.padding
+import android.widget.Toast
+import androidx.compose.runtime.mutableStateListOf
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -108,6 +113,19 @@ private class GameDownloadViewModel: ViewModel() {
      */
     var installer by mutableStateOf<GameInstaller?>(null)
 
+    /** installs waiting for the running one; they start one after another */
+    val queue = mutableStateListOf<GameDownloadInfo>()
+
+    /** the progress dialog is hidden but the install keeps running */
+    var minimized by mutableStateOf(false)
+
+    /** @return false when this exact version name is already running or queued */
+    fun enqueue(info: GameDownloadInfo): Boolean {
+        if (queue.any { it.customVersionName == info.customVersionName }) return false
+        queue.add(info)
+        return true
+    }
+
     /**
      * 刷新游戏下载页面内的版本名称检查
      */
@@ -122,18 +140,27 @@ private class GameDownloadViewModel: ViewModel() {
         onStop: () -> Unit = {},
     ) {
         installOperation = GameInstallOperation.Install
+        runningName = info.customVersionName
         installer = GameInstaller(context, info, viewModelScope).also {
             it.installGame(
                 onInstalled = { version ->
                     installer = null
                     VersionsManager.refresh("[DownloadGame] GameInstaller.onInstalled", version)
-                    installOperation = GameInstallOperation.Success
                     refreshVersionNameCheck()
-                    onStop()
+                    val next = queue.removeFirstOrNull()
+                    if (next != null) {
+                        install(context, next, onStart = {}, onStop = onStop)
+                    } else {
+                        installOperation = GameInstallOperation.Success
+                        minimized = false
+                        onStop()
+                    }
                 },
                 onError = { th ->
                     installer = null
+                    queue.clear()
                     installOperation = GameInstallOperation.Error(th)
+                    minimized = false
                     refreshVersionNameCheck()
                     onStop()
                 },
@@ -150,7 +177,12 @@ private class GameDownloadViewModel: ViewModel() {
         onStart()
     }
 
+    private var runningName: String? = null
+    fun runningNameOrNull() = runningName
+
     fun cancel() {
+        queue.clear()
+        minimized = false
         installer?.cancelInstall()
         installer = null
         installOperation = GameInstallOperation.None
@@ -195,6 +227,9 @@ fun DownloadGameScreen(
         gameInstallOperation = viewModel.installOperation,
         updateOperation = { viewModel.installOperation = it },
         installer = viewModel.installer,
+        minimized = viewModel.minimized,
+        onMinimize = { viewModel.minimized = it },
+        queued = viewModel.queue.size,
         onInstall = { info ->
             viewModel.install(
                 context = context,
@@ -253,6 +288,17 @@ fun DownloadGameScreen(
                         key = key,
                         refreshErrorCheck = viewModel.versionNameErrorCheck
                     ) { info ->
+                        if (viewModel.installOperation is GameInstallOperation.Install) {
+                            //another install is running: add this one to the queue
+                            if (info.customVersionName != viewModel.runningNameOrNull() && viewModel.enqueue(info)) {
+                                Toast.makeText(
+                                    context,
+                                    context.getString(R.string.download_game_queued, info.customVersionName),
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                            return@DownloadGameWithAddonScreen
+                        }
                         if (viewModel.installOperation !is GameInstallOperation.None) {
                             //不是待安装状态，拒绝此次安装
                             return@DownloadGameWithAddonScreen
@@ -289,6 +335,9 @@ fun DownloadGameScreen(
 @Composable
 private fun GameInstallOperation(
     gameInstallOperation: GameInstallOperation,
+    minimized: Boolean = false,
+    onMinimize: (Boolean) -> Unit = {},
+    queued: Int = 0,
     updateOperation: (GameInstallOperation) -> Unit = {},
     installer: GameInstaller?,
     onInstall: (GameDownloadInfo) -> Unit,
@@ -330,7 +379,14 @@ private fun GameInstallOperation(
             if (installer != null) {
                 val installGame = installer.tasksFlow.collectAsStateWithLifecycle()
                 val installLog = installer.logOutput.collectAsStateWithLifecycle()
-                if (installGame.value.isNotEmpty()) {
+                if (minimized) {
+                    //hidden: a small chip brings the dialog back
+                    Box(Modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.BottomEnd) {
+                        FilledTonalButton(onClick = { onMinimize(false) }) {
+                            Text(stringResource(R.string.download_game_install_running, queued))
+                        }
+                    }
+                } else if (installGame.value.isNotEmpty()) {
                     //安装游戏流程对话框
                     TitleTaskFlowDialog(
                         title = stringResource(R.string.download_game_install_title),
@@ -339,7 +395,8 @@ private fun GameInstallOperation(
                             onCancel()
                             updateOperation(GameInstallOperation.None)
                         },
-                        logOutput = installLog.value
+                        logOutput = installLog.value,
+                        onMinimize = { onMinimize(true) }
                     )
                 }
             }

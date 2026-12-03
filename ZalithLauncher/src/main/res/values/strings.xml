@@ -3253,4 +3253,6 @@
     <string name="account_cape_gallery">Cape gallery</string>
     <string name="account_cape_import">Import cape (PNG)</string>
     <string name="account_cape_import_invalid">Not a valid cape PNG (64x32 or 22x17, up to 2 MB)</string>
+    <string name="download_game_queued">Added to install queue: %1$s</string>
+    <string name="download_game_install_running">Installing game (%1$d queued) · tap to open</string>
 </resources>

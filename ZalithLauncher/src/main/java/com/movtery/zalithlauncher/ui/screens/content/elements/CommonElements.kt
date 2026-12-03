@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.elements
 
+import com.movtery.zalithlauncher.ui.components.OutlinedButton
 import com.movtery.zalithlauncher.ui.components.LenisFling
 import android.net.Uri
 import androidx.activity.compose.ManagedActivityResultLauncher
@@ -364,7 +365,9 @@ fun TitleTaskFlowDialog(
     title: String,
     tasks: List<TitledTask>,
     onCancel: () -> Unit = {},
-    logOutput: TaskLogOutput? = null
+    logOutput: TaskLogOutput? = null,
+    /** when set, a Close button hides the dialog while the task keeps running */
+    onMinimize: (() -> Unit)? = null
 ) {
     AppDialog(
         onDismissRequest = {},
@@ -423,11 +426,24 @@ fun TitleTaskFlowDialog(
                         }
                     }
 
-                    Button(
+                    Row(
                         modifier = Modifier.fillMaxWidth(),
-                        onClick = onCancel
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        MarqueeText(text = stringResource(R.string.generic_cancel))
+                        if (onMinimize != null) {
+                            OutlinedButton(
+                                modifier = Modifier.weight(1f),
+                                onClick = onMinimize
+                            ) {
+                                MarqueeText(text = stringResource(R.string.generic_close))
+                            }
+                        }
+                        Button(
+                            modifier = Modifier.weight(1f),
+                            onClick = onCancel
+                        ) {
+                            MarqueeText(text = stringResource(R.string.generic_cancel))
+                        }
                     }
                 }
             }

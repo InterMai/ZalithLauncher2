@@ -1487,4 +1487,6 @@
     <string name="account_cape_gallery">Galeri jubah</string>
     <string name="account_cape_import">Impor jubah (PNG)</string>
     <string name="account_cape_import_invalid">Bukan PNG jubah yang valid (64x32 atau 22x17, maks 2 MB)</string>
+    <string name="download_game_queued">Ditambahkan ke antrean instal: %1$s</string>
+    <string name="download_game_install_running">Menginstal game (%1$d antre) · ketuk untuk membuka</string>
 </resources>
