@@ -1491,4 +1491,5 @@
     <string name="download_game_install_running">Menginstal game (%1$d antre) · ketuk untuk membuka</string>
     <string name="account_change_cape_from_file">Dari File</string>
     <string name="account_cape_equipped">Cape terpasang</string>
+    <string name="account_cape_custom">Cape sendiri</string>
 </resources>

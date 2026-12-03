@@ -86,7 +86,7 @@ private suspend fun cachedCape(url: String): File = withContext(Dispatchers.IO) 
 /** 官方披风列表，点击即选中；也可以改为选择本地文件 */
 @Composable
 fun CapeGalleryDialog(
-    onSelected: (File) -> Unit,
+    onSelected: (File, name: String) -> Unit,
     onPickFile: () -> Unit,
     onDismissRequest: () -> Unit
 ) {
@@ -142,7 +142,7 @@ fun CapeGalleryDialog(
                                 CapeCell(cape) {
                                     scope.launch {
                                         runCatching { cachedCape(cape.texture!!) }
-                                            .onSuccess(onSelected)
+                                            .onSuccess { onSelected(it, cape.alias.ifBlank { cape.name }) }
                                             .onFailure { failed = true }
                                     }
                                 }

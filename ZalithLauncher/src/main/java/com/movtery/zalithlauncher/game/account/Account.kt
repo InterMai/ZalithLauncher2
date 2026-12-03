@@ -69,6 +69,18 @@ data class Account(
 
     fun getCapeFile() = File(PathManager.DIR_ACCOUNT_CAPE, "$uniqueUUID.png")
 
+    /** display name of the cape that was picked (kept next to the cape texture) */
+    fun readCapeName(): String? =
+        File(PathManager.DIR_ACCOUNT_CAPE, "$uniqueUUID.name").takeIf { it.exists() }?.readText()?.takeIf { it.isNotBlank() }
+
+    fun writeCapeName(name: String?) {
+        val file = File(PathManager.DIR_ACCOUNT_CAPE, "$uniqueUUID.name")
+        if (name.isNullOrBlank()) file.delete() else {
+            file.parentFile?.mkdirs()
+            file.writeText(name)
+        }
+    }
+
     private fun getTempSkinFile() = File(PathManager.DIR_CACHE, "account_skin_${uniqueUUID}.tmp.png")
     private fun getTempCapeFile() = File(PathManager.DIR_CACHE, "account_cape_${uniqueUUID}.tmp.png")
 

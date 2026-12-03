@@ -330,6 +330,9 @@ private fun AccountInfoRow(modifier: Modifier = Modifier) {
         )
 
         val capeStamp = acc.getCapeFile().lastModified()
+        val capeName by produceState<String?>(null, acc, refreshWardrobe, capeStamp) {
+            value = withContext(Dispatchers.IO) { acc.readCapeName() }
+        }
         val capeFront by produceState<ImageBitmap?>(null, acc, refreshWardrobe, capeStamp) {
             value = withContext(Dispatchers.IO) {
                 runCatching {
@@ -359,7 +362,7 @@ private fun AccountInfoRow(modifier: Modifier = Modifier) {
                     )
                 }
                 Text(
-                    text = if (capeFront != null) stringResource(R.string.account_cape_equipped) else stringResource(R.string.cape_name_none),
+                    text = if (capeFront != null) (capeName ?: stringResource(R.string.account_cape_equipped)) else stringResource(R.string.cape_name_none),
                     style = MaterialTheme.typography.labelSmall
                 )
             }

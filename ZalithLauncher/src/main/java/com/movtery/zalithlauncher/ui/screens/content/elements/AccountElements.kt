@@ -1416,6 +1416,8 @@ fun ChangeSkinDialog(
     var localCape by remember {
         mutableStateOf(account.getCapeFile().takeIf { account.isLocalAccount() && it.exists() }?.readBytes())
     }
+    val context = LocalContext.current
+    var localCapeName by remember { mutableStateOf<String?>(null) }
     val initialLocalCape = remember { localCape }
     val localCapeChanged = !localCape.contentEquals(initialLocalCape)
 
@@ -1643,7 +1645,7 @@ fun ChangeSkinDialog(
                                 LocalCapeGallery(
                                     selected = localCape,
                                     // only staged here; written to the account when Confirm is pressed
-                                    onSelect = { bytes -> localCape = bytes }
+                                    onSelect = { bytes, name -> localCape = bytes; localCapeName = name }
                                 )
                             }
 
@@ -1696,6 +1698,10 @@ fun ChangeSkinDialog(
 
                                 if (capeState is ChangeCape.ChangeCapeData) {
                                     onApplyCape(capeState.cape)
+                                    account.writeCapeName(
+                                        capeState.cape.capeLocalRes()?.let { context.getString(it) }
+                                            ?: capeState.cape.alias.takeIf { it.isNotBlank() }
+                                    )
                                 }
 
                                 if (localCapeChanged) {
@@ -1704,6 +1710,7 @@ fun ChangeSkinDialog(
                                         file.parentFile?.mkdirs()
                                         file.writeBytes(localCape!!)
                                     }
+                                    account.writeCapeName(localCapeName)
                                     AccountsManager.refreshWardrobe()
                                 }
 
@@ -1771,7 +1778,7 @@ private fun loadCustomCapes(dir: File): List<ByteArray> =
 @Composable
 private fun LocalCapeGallery(
     selected: ByteArray?,
-    onSelect: (ByteArray?) -> Unit,
+    onSelect: (ByteArray?, name: String?) -> Unit,
 ) {
     val context = LocalContext.current
     val customDir = remember { File(PathManager.DIR_ACCOUNT_CAPE.parentFile, "custom_capes") }
@@ -1788,18 +1795,18 @@ private fun LocalCapeGallery(
         customDir.mkdirs()
         File(customDir, "${System.currentTimeMillis()}.png").writeBytes(bytes)
         custom = loadCustomCapes(customDir)
-        onSelect(bytes)
+        onSelect(bytes, context.getString(R.string.account_cape_custom))
     }
 
     var showOnline by remember { mutableStateOf(false) }
     if (showOnline) {
         CapeGalleryDialog(
-            onSelected = { file ->
+            onSelected = { file, capeName ->
                 showOnline = false
                 val bytes = runCatching { file.readBytes() }.getOrNull()
                 if (bytes == null || bytes.size > 2_000_000 || capeScale(bytes) == null) {
                     Toast.makeText(context, R.string.account_cape_import_invalid, Toast.LENGTH_SHORT).show()
-                } else onSelect(bytes)
+                } else onSelect(bytes, capeName)
             },
             onPickFile = {
                 showOnline = false
@@ -1859,7 +1866,9 @@ private fun LocalCapeGallery(
                             color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
                             shape = MaterialTheme.shapes.small
                         )
-                        .selectable(selected = isSelected, role = Role.RadioButton) { onSelect(bytes) }
+                        .selectable(selected = isSelected, role = Role.RadioButton) {
+                            onSelect(bytes, bytes?.let { context.getString(R.string.account_cape_custom) })
+                        }
                         .padding(4.dp),
                     contentAlignment = Alignment.Center
                 ) {
