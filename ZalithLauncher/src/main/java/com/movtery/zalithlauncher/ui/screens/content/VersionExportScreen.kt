@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import com.movtery.zalithlauncher.ui.screens.content.elements.MinimizedTaskChip
 import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -216,6 +217,9 @@ private class ExportModpackViewModel(
     /** 整合包导出器 */
     val packExporter = _packExporter.asStateFlow()
 
+    /** 导出对话框是否已隐藏（任务继续执行） */
+    var minimized by mutableStateOf(false)
+
     private val startMutex = Mutex()
     fun startExport(
         version: Version,
@@ -235,6 +239,7 @@ private class ExportModpackViewModel(
                 )
             }
 
+            minimized = false
             _packExportOperation.update { PackExportOperation.Exporting }
             _packExporter.update {
                 PackExporter(
@@ -462,6 +467,8 @@ fun VersionExportScreen(
         val packExporter by viewModel.packExporter.collectAsStateWithLifecycle()
         val exportOperation by viewModel.packExportOperation.collectAsStateWithLifecycle()
         PackExportOperation(
+            minimized = viewModel.minimized,
+            onMinimize = { viewModel.minimized = it },
             operation = exportOperation,
             onChange = { new ->
                 viewModel.updateOperation(new)
@@ -608,7 +615,9 @@ private fun NavigationUI(
                         version = version,
                         backToMainScreen = backToMainScreen,
                         onFinish = {
-                            showSelectTip = true
+                            //已有导出任务时，只把它的对话框调出来
+                            if (viewModel.packExporter.value != null) viewModel.minimized = false
+                            else showSelectTip = true
                         }
                     )
                 }
@@ -624,6 +633,8 @@ private fun PackExportOperation(
     operation: PackExportOperation,
     onChange: (PackExportOperation) -> Unit,
     packExporter: PackExporter?,
+    minimized: Boolean,
+    onMinimize: (Boolean) -> Unit,
     onCancel: () -> Unit,
 ) {
     when (operation) {
@@ -631,14 +642,20 @@ private fun PackExportOperation(
         is PackExportOperation.Exporting -> {
             if (packExporter != null) {
                 val tasks by packExporter.taskFlow.collectAsStateWithLifecycle()
-                if (tasks.isNotEmpty()) {
+                if (minimized) {
+                    MinimizedTaskChip(
+                        text = stringResource(R.string.task_minimized, stringResource(R.string.versions_export)),
+                        onClick = { onMinimize(false) }
+                    )
+                } else if (tasks.isNotEmpty()) {
                     TitleTaskFlowDialog(
                         title = stringResource(R.string.versions_export),
                         tasks = tasks,
                         onCancel = {
                             onCancel()
                             onChange(PackExportOperation.None)
-                        }
+                        },
+                        onMinimize = { onMinimize(true) }
                     )
                 }
             }

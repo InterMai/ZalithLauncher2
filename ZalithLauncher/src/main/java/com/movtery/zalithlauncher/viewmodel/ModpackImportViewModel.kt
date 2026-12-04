@@ -18,6 +18,8 @@
 
 package com.movtery.zalithlauncher.viewmodel
 
+import androidx.compose.ui.Alignment
+import com.movtery.zalithlauncher.ui.screens.content.elements.MinimizedTaskChip
 import android.content.Context
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
@@ -101,6 +103,8 @@ sealed interface ConfirmMobileDataOperation {
  */
 class ModpackImportViewModel : ViewModel() {
     var importOperation by mutableStateOf<ModpackImportOperation>(ModpackImportOperation.None)
+    /** 导入对话框是否已隐藏（任务继续执行） */
+    var minimized by mutableStateOf(false)
     var versionNameOperation by mutableStateOf<VersionNameOperation>(VersionNameOperation.None)
     var confirmMobileDataOperation by mutableStateOf<ConfirmMobileDataOperation>(ConfirmMobileDataOperation.None)
 
@@ -158,9 +162,11 @@ class ModpackImportViewModel : ViewModel() {
     ) {
         if (importOperation != ModpackImportOperation.None) {
             //当前有别的导入任务，拒绝这次导入
+            minimized = false
             return
         }
         importOperation = ModpackImportOperation.Import
+        minimized = false
         importer = ModpackImporter(
             context = context,
             uri = uri,
@@ -213,6 +219,8 @@ fun ModpackImportOperation(
     operation: ModpackImportOperation,
     changeOperation: (ModpackImportOperation) -> Unit,
     importer: ModpackImporter?,
+    minimized: Boolean,
+    onMinimize: (Boolean) -> Unit,
     onCancel: () -> Unit
 ) {
     when (operation) {
@@ -221,7 +229,13 @@ fun ModpackImportOperation(
             if (importer != null) {
                 val tasks by importer.taskFlow.collectAsStateWithLifecycle()
                 val installLog = importer.logOutput.collectAsStateWithLifecycle()
-                if (tasks.isNotEmpty()) {
+                if (minimized) {
+                    MinimizedTaskChip(
+                        text = stringResource(R.string.task_minimized, stringResource(R.string.import_modpack)),
+                        onClick = { onMinimize(false) },
+                        alignment = Alignment.BottomStart
+                    )
+                } else if (tasks.isNotEmpty()) {
                     TitleTaskFlowDialog(
                         title = stringResource(R.string.import_modpack),
                         tasks = tasks,
@@ -229,7 +243,8 @@ fun ModpackImportOperation(
                             onCancel()
                             changeOperation(ModpackImportOperation.None)
                         },
-                        logOutput = installLog.value
+                        logOutput = installLog.value,
+                        onMinimize = { onMinimize(true) }
                     )
                 }
             }

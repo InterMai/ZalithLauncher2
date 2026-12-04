@@ -18,7 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download
 
-import androidx.compose.material3.FilledTonalButton
+import com.movtery.zalithlauncher.ui.screens.content.elements.MinimizedTaskChip
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.padding
 import android.widget.Toast
@@ -381,11 +381,10 @@ private fun GameInstallOperation(
                 val installLog = installer.logOutput.collectAsStateWithLifecycle()
                 if (minimized) {
                     //hidden: a small chip brings the dialog back
-                    Box(Modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.BottomEnd) {
-                        FilledTonalButton(onClick = { onMinimize(false) }) {
-                            Text(stringResource(R.string.download_game_install_running, queued))
-                        }
-                    }
+                    MinimizedTaskChip(
+                        text = stringResource(R.string.download_game_install_running, queued),
+                        onClick = { onMinimize(false) }
+                    )
                 } else if (installGame.value.isNotEmpty()) {
                     //安装游戏流程对话框
                     TitleTaskFlowDialog(

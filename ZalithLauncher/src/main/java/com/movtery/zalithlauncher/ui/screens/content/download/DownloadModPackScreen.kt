@@ -18,6 +18,9 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download
 
+import androidx.activity.compose.LocalActivity
+import androidx.activity.ComponentActivity
+import com.movtery.zalithlauncher.ui.screens.content.elements.MinimizedTaskChip
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -116,6 +119,8 @@ private sealed interface VersionNameOperation {
 
 private class ModPackViewModel: ViewModel() {
     var installOperation by mutableStateOf<ModPackInstallOperation>(ModPackInstallOperation.None)
+    /** 安装对话框是否已隐藏（任务继续执行） */
+    var minimized by mutableStateOf(false)
     var versionNameOperation by mutableStateOf<VersionNameOperation>(VersionNameOperation.None)
     var confirmMobileDataOperation by mutableStateOf<ConfirmMobileDataOperation>(ConfirmMobileDataOperation.None)
 
@@ -171,6 +176,7 @@ private class ModPackViewModel: ViewModel() {
         onStop: () -> Unit = {},
     ) {
         installOperation = ModPackInstallOperation.Install
+        minimized = false
         installer = ModPackInstaller(
             context = context,
             version = version,
@@ -215,11 +221,11 @@ private class ModPackViewModel: ViewModel() {
 }
 
 @Composable
-private fun rememberModPackViewModel(
-    key: NestedNavKey.DownloadModPack
-): ModPackViewModel {
+private fun rememberModPackViewModel(): ModPackViewModel {
+    //挂在 Activity 上：离开下载页面时，隐藏中的安装任务不会被取消
     return viewModel(
-        key = key.toString()
+        viewModelStoreOwner = LocalActivity.current as ComponentActivity,
+        key = "ModPackInstall"
     ) {
         ModPackViewModel()
     }
@@ -235,7 +241,7 @@ fun DownloadModPackScreen(
     importerViewModel: ModpackImportViewModel,
     eventViewModel: EventViewModel
 ) {
-    val viewModel: ModPackViewModel = rememberModPackViewModel(key)
+    val viewModel: ModPackViewModel = rememberModPackViewModel()
 
     val context = LocalContext.current
     val backStack = key.backStack
@@ -248,6 +254,8 @@ fun DownloadModPackScreen(
         operation = viewModel.installOperation,
         updateOperation = { viewModel.installOperation = it },
         installer = viewModel.installer,
+        minimized = viewModel.minimized,
+        onMinimize = { viewModel.minimized = it },
         onInstall = { version, iconUrl ->
             viewModel.install(
                 context = context,
@@ -324,6 +332,7 @@ fun DownloadModPackScreen(
                         eventViewModel = eventViewModel,
                         onItemClicked = { _, version, iconUrl, _ ->
                             if (viewModel.installOperation !is ModPackInstallOperation.None) {
+                                viewModel.minimized = false
                                 //不是待安装状态，拒绝此次安装
                                 return@DownloadAddonScreen
                             }
@@ -348,6 +357,8 @@ private fun ModPackInstallOperation(
     operation: ModPackInstallOperation,
     updateOperation: (ModPackInstallOperation) -> Unit,
     installer: ModPackInstaller?,
+    minimized: Boolean,
+    onMinimize: (Boolean) -> Unit,
     onInstall: (PlatformVersion, iconUrl: String?) -> Unit,
     onCancel: () -> Unit
 ) {
@@ -396,7 +407,12 @@ private fun ModPackInstallOperation(
             if (installer != null) {
                 val tasks = installer.tasksFlow.collectAsStateWithLifecycle()
                 val installLog = installer.logOutput.collectAsStateWithLifecycle()
-                if (tasks.value.isNotEmpty()) {
+                if (minimized) {
+                    MinimizedTaskChip(
+                        text = stringResource(R.string.task_minimized, stringResource(R.string.download_modpack_install_title)),
+                        onClick = { onMinimize(false) }
+                    )
+                } else if (tasks.value.isNotEmpty()) {
                     //安装整合包流程对话框
                     TitleTaskFlowDialog(
                         title = stringResource(R.string.download_modpack_install_title),
@@ -405,7 +421,8 @@ private fun ModPackInstallOperation(
                             onCancel()
                             updateOperation(ModPackInstallOperation.None)
                         },
-                        logOutput = installLog.value
+                        logOutput = installLog.value,
+                        onMinimize = { onMinimize(true) }
                     )
                 }
             }

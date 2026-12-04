@@ -439,6 +439,8 @@ class MainActivity : BaseAppCompatActivity() {
                     operation = modpackImportViewModel.importOperation,
                     changeOperation = { modpackImportViewModel.importOperation = it },
                     importer = modpackImportViewModel.importer,
+                    minimized = modpackImportViewModel.minimized,
+                    onMinimize = { modpackImportViewModel.minimized = it },
                     onCancel = {
                         modpackImportViewModel.cancel()
                         lifecycleScope.launch {

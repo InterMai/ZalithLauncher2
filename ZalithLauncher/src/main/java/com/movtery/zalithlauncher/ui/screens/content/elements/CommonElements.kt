@@ -18,6 +18,8 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.elements
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.OutlinedButton
 import com.movtery.zalithlauncher.ui.components.LenisFling
 import android.net.Uri
@@ -447,6 +449,20 @@ fun TitleTaskFlowDialog(
                     }
                 }
             }
+        }
+    }
+}
+
+/** 任务对话框隐藏后留在角落的按钮，点击恢复对话框 */
+@Composable
+fun MinimizedTaskChip(
+    text: String,
+    onClick: () -> Unit,
+    alignment: Alignment = Alignment.BottomEnd
+) {
+    Box(Modifier.fillMaxSize().padding(16.dp), contentAlignment = alignment) {
+        FilledTonalButton(onClick = onClick) {
+            Text(text)
         }
     }
 }
