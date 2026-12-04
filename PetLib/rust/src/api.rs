@@ -160,6 +160,10 @@ impl PetModel {
         self.skeleton.set_yaw_target(yaw);
     }
 
+    pub fn set_model_pitch(&mut self, pitch: f32) {
+        self.skeleton.set_pitch_target(pitch);
+    }
+
     pub fn model_yaw(&self) -> f32 {
         self.skeleton.model_yaw()
     }

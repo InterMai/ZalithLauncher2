@@ -8,7 +8,10 @@ use std::sync::Arc;
 
 use glam::{EulerRot, Mat4, Quat, Vec2, Vec3};
 
-use crate::animation::{evaluate_walking, AnimFrame, AnimationId, WALKING_PERIOD};
+use crate::animation::{
+    evaluate_procedural, evaluate_walking, proc_duration, AnimFrame, AnimationId, PROC_COUNT,
+    WALKING_PERIOD,
+};
 use crate::clip::{self, IdleClips};
 use crate::model::ModelData;
 
@@ -284,6 +287,8 @@ pub struct Skeleton {
 
     gaze_target: GazeTarget,
     yaw_target: f32,
+    pitch_target: f32,
+    model_pitch: f32,
 
     /// 当前基础动画；None 为停止（静止姿态）。
     animation: Option<(AnimationId, f32, bool)>,
@@ -348,6 +353,8 @@ impl Skeleton {
             squash_depth: 5.,
             gaze_target: GazeTarget::None,
             yaw_target: 0.,
+            pitch_target: 0.,
+            model_pitch: 0.,
             animation: Some((AnimationId::Idle, 1., true)),
             tracks: vec![Track::looping(Source::Idle)],
             idle_clips: IdleClips::new(),
@@ -391,6 +398,15 @@ impl Skeleton {
     /// 设置偏航目标角。
     pub fn set_yaw_target(&mut self, yaw: f32) {
         self.yaw_target += wrap_pi(yaw - self.yaw_target);
+    }
+
+    /// 设置俯仰目标角（弧度，不限幅，可翻转）。
+    pub fn set_pitch_target(&mut self, pitch: f32) {
+        self.pitch_target += wrap_pi(pitch - self.pitch_target);
+    }
+
+    pub fn model_pitch(&self) -> f32 {
+        self.model_pitch
     }
 
     pub fn model_yaw(&self) -> f32 {
@@ -520,7 +536,12 @@ impl Skeleton {
                 } else {
                     let idle_clip = self.idle_index.map(|i| &self.model.clips[i]);
                     match idle_clip {
-                        Some(idle) => self.idle_clips.tick(dt, speed, &self.sub_indices, idle),
+                        Some(idle) => self.idle_clips.tick(
+                            dt,
+                            speed,
+                            self.sub_indices.len() + PROC_COUNT,
+                            idle,
+                        ),
                         None => None,
                     }
                 };
@@ -530,11 +551,10 @@ impl Skeleton {
                             track.target = 0.;
                         }
                     }
-                    let duration = self
-                        .sub_indices
-                        .get(sub)
-                        .map(|&i| clip::clip_duration(&self.model.clips[i]))
-                        .unwrap_or(0.);
+                    let duration = match self.sub_indices.get(sub) {
+                        Some(&i) => clip::clip_duration(&self.model.clips[i]),
+                        None => proc_duration(sub - self.sub_indices.len()),
+                    };
                     self.tracks.push(Track::oneshot(Source::Sub(sub), duration));
                 }
             }
@@ -579,7 +599,12 @@ impl Skeleton {
             Source::Walking => self.snapshot_from_frame(evaluate_walking(track.time), cape_z),
             Source::Sub(index) => {
                 let Some(&clip_index) = self.sub_indices.get(index) else {
-                    return self.rest_snapshot();
+                    let kind = index - self.sub_indices.len();
+                    return if kind < PROC_COUNT {
+                        self.snapshot_from_frame(evaluate_procedural(kind, track.time), cape_z)
+                    } else {
+                        self.rest_snapshot()
+                    };
                 };
                 clip::sample(&self.model, &self.model.clips[clip_index], track.time)
             }
@@ -684,6 +709,11 @@ impl Skeleton {
         let shift = wrap_pi(self.model_yaw) - self.model_yaw;
         self.model_yaw += shift;
         self.yaw_target += shift;
+        self.model_pitch +=
+            (self.pitch_target - self.model_pitch) * (1. - (-dt / self.tau_yaw).exp());
+        let shift = wrap_pi(self.model_pitch) - self.model_pitch;
+        self.model_pitch += shift;
+        self.pitch_target += shift;
 
         // 头部姿态：
         // 追踪中  世界空间解算指向输入点的朝向，受颈部活动范围截断，以 τ_gaze 平滑追随；
@@ -1437,7 +1467,7 @@ mod tests {
         assert!((fired_at as f32 * dt - clip::SUB_INTERVAL).abs() < 0.1);
         // 子动画 3 秒后淡回基础循环
         let mut returned = false;
-        for _ in 0..220 {
+        for _ in 0..300 {
             s.update(view, now, dt);
             now += dt;
             if !sub_active(&s) {
@@ -1445,7 +1475,7 @@ mod tests {
                 break;
             }
         }
-        assert!(returned, "sub must return to base after ~3s");
+        assert!(returned, "sub must return to base after at most ~4s");
         // 回归后一个完整间隔内不再触发
         for _ in 0..470 {
             s.update(view, now, dt);
@@ -1469,7 +1499,7 @@ mod tests {
         }
         assert!(sub_active(&s), "sub must have fired");
         // 播完子动画(3 秒)并等淡出结束
-        for _ in 0..(3 * 60 + 30) {
+        for _ in 0..(4 * 60 + 30) {
             s.update(view, now, dt);
             now += dt;
         }

@@ -179,13 +179,13 @@ impl IdleClips {
         &mut self,
         dt: f32,
         speed: f32,
-        subs: &[usize],
+        count: usize,
         idle: &RuntimeClip,
     ) -> Option<usize> {
         self.advance_base(dt, speed, idle);
         self.countdown -= dt.min(0.05);
-        if self.countdown <= 0. && !subs.is_empty() {
-            let index = self.pick_sub(subs);
+        if self.countdown <= 0. && count > 0 {
+            let index = self.pick_sub(count);
             self.last_sub = Some(index);
             self.countdown = SUB_INTERVAL;
             return Some(index);
@@ -211,8 +211,7 @@ impl IdleClips {
     }
 
     /// 随机挑一个子动画，排除上一次播放的
-    fn pick_sub(&mut self, subs: &[usize]) -> usize {
-        let count = subs.len();
+    fn pick_sub(&mut self, count: usize) -> usize {
         if count == 0 {
             return 0;
         }
@@ -402,7 +401,7 @@ mod tests {
         // 8 秒触发
         let mut fired = false;
         for _ in 0..(8 * 60 + 2) {
-            if sched.tick(1. / 60., 1., &subs, &idle).is_some() {
+            if sched.tick(1. / 60., 1., subs.len(), &idle).is_some() {
                 fired = true;
                 break;
             }

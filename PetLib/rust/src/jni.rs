@@ -440,6 +440,21 @@ pub extern "system" fn Java_com_movtery_petlib_PetLibNative_nativeSetYaw(
 }
 
 #[no_mangle]
+pub extern "system" fn Java_com_movtery_petlib_PetLibNative_nativeSetPitch(
+    _env: JNIEnv,
+    _class: JClass,
+    ptr: jlong,
+    pitch: jfloat,
+) {
+    guard(|| {
+        // SAFETY: 句柄由宿主渲染线程独占使用。
+        if let Some(model) = unsafe { model_from(ptr) } {
+            model.set_model_pitch(pitch);
+        }
+    })
+}
+
+#[no_mangle]
 pub extern "system" fn Java_com_movtery_petlib_PetLibNative_nativeGetYaw(
     _env: JNIEnv,
     _class: JClass,

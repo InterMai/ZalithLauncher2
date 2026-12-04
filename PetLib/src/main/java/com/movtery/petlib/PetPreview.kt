@@ -89,6 +89,7 @@ fun PetPreview(
                 change.consume()
                 if (size.width > 0) {
                     controller.rotateYaw(dragAmount.x / size.width * 2f * PI.toFloat())
+                    controller.rotatePitch(dragAmount.y / size.width * 2f * PI.toFloat())
                 }
             }
         }) else it

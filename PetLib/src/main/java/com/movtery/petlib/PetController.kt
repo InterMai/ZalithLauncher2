@@ -83,6 +83,8 @@ class PetController(
     @Volatile
     private var released = false
 
+    private var pitchTarget = 0f
+
     // 偏航目标角的调用侧镜像，供增量旋转直接累加
     @Volatile
     private var yawTarget = 0f
@@ -245,6 +247,13 @@ class PetController(
         val next = yawTarget + delta
         yawTarget = next
         post { PetLibNative.nativeSetYaw(ptr, next) }
+    }
+
+    /** 在当前俯仰目标角上叠加增量（弧度），可翻转，供拖拽任意方向旋转 */
+    fun rotatePitch(delta: Float) {
+        val next = pitchTarget + delta
+        pitchTarget = next
+        post { PetLibNative.nativeSetPitch(ptr, next) }
     }
 
     /** 回正：从当前姿态以最短路径转回默认偏航角 */

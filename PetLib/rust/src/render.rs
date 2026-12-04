@@ -210,7 +210,8 @@ pub(crate) struct PartTransform {
 
 /// 压扁以脚底为锚，双脚下沉为零，头顶随脉冲下压；叠加整体偏航。
 fn global_transform(pose: &Skeleton) -> Mat4 {
-    Mat4::from_rotation_y(pose.model_yaw() + pose::front_yaw())
+    Mat4::from_rotation_x(pose.model_pitch())
+        * Mat4::from_rotation_y(pose.model_yaw() + pose::front_yaw())
         * Mat4::from_translation(Vec3::Y * -12.)
         * Mat4::from_scale(Vec3::new(1., pose.squash, 1.))
         * Mat4::from_translation(Vec3::Y * 12.)

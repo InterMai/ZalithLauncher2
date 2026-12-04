@@ -81,6 +81,8 @@ final class PetLibNative {
 
     static native void nativeSetYaw(long ptr, float yaw);
 
+    static native void nativeSetPitch(long ptr, float pitch);
+
     static native float nativeGetYaw(long ptr);
 
     static native void nativePlayAnimation(long ptr, int id, float speed, boolean headFollow);
