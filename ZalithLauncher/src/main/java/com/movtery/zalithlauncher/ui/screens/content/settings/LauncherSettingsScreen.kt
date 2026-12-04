@@ -265,14 +265,6 @@ fun LauncherSettingsScreen(
                             )
                         }
 
-                        SwitchSettingsCard(
-                            modifier = Modifier.fillMaxWidth(),
-                            position = CardPosition.Middle,
-                            unit = LauncherSettings.panoramaBackground,
-                            title = stringResource(R.string.settings_launcher_background_panorama_title),
-                            summary = stringResource(R.string.settings_launcher_background_panorama_summary)
-                        )
-
                         IntSliderSettingsCard(
                             modifier = Modifier.fillMaxWidth(),
                             position = CardPosition.Middle,
@@ -791,7 +783,7 @@ private fun CustomBackground(
 
         AnimatedVisibility(
             modifier = Modifier.padding(horizontal = 16.dp),
-            visible = backgroundViewModel.hasCustomFile
+            visible = backgroundViewModel.isValid
         ) {
             IconTextButton(
                 painter = painterResource(R.drawable.ic_restart_alt),

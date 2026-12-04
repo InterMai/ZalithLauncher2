@@ -2311,8 +2311,6 @@
     <!-- Description of the background element opacity setting -->
     <string name="settings_launcher_background_opacity_summary">Adjust the opacity of background elements for better visuals and to avoid conflicts with the background</string>
     <!-- Title of the background video volume slider in Launcher settings -->
-    <string name="settings_launcher_background_panorama_title">Version Panorama Background</string>
-    <string name="settings_launcher_background_panorama_summary">Show the selected version\'s main menu panorama. Falls back to the normal background if that version has none.</string>
     <string name="settings_launcher_background_video_volume_title">Background Video Volume</string>
     <!-- Description of the background video volume setting -->
     <string name="settings_launcher_background_video_volume_summary">When the background is a video, you can adjust the volume using this option.</string>
