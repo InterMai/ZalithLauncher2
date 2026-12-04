@@ -18,6 +18,8 @@
 
 package com.movtery.zalithlauncher.ui.components
 
+import androidx.compose.material3.Button
+import androidx.compose.material3.IconButton
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture

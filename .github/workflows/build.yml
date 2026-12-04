@@ -123,3 +123,8 @@ jobs:
         with:
           name: debug apk (${{ matrix.arch }})
           path: ZalithLauncher/build/outputs/apk/debug/*.apk
+
+      # last, so a failing test still leaves the APKs uploaded
+      - name: Unit tests
+        if: matrix.arch == 'arm64'
+        run: ./gradlew ZalithLauncher:testDebugUnitTest -Darch=${{ matrix.arch }}

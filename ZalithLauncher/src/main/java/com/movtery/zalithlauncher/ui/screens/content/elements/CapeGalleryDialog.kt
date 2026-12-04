@@ -22,7 +22,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.CircularProgressIndicator
-import com.movtery.zalithlauncher.ui.components.FilledTonalButton
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -50,6 +50,7 @@ import com.movtery.zalithlauncher.ui.theme.onCardColor
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
+import io.ktor.http.isSuccess
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -75,8 +76,12 @@ private suspend fun cachedCape(url: String): File = withContext(Dispatchers.IO) 
     val name = MessageDigest.getInstance("SHA-256").digest(url.toByteArray())
         .joinToString("") { "%02x".format(it) }
     val file = File(PathManager.DIR_IMAGE_CACHE, "cape_$name.png")
-    if (!file.exists()) {
-        val bytes: ByteArray = IMAGE_LOADER_CLIENT.get(url).body()
+    //只缓存有效的披风贴图，错误页面不落盘；已缓存的坏文件重新下载
+    if (!file.exists() || capeScale(file.readBytes()) == null) {
+        val response = IMAGE_LOADER_CLIENT.get(url)
+        require(response.status.isSuccess()) { "Cape download failed: ${response.status}" }
+        val bytes: ByteArray = response.body()
+        require(capeScale(bytes) != null) { "Not a cape texture: $url" }
         file.parentFile?.mkdirs()
         file.writeBytes(bytes)
     }
@@ -180,8 +185,9 @@ private fun CapeCell(cape: GalleryCape, onClick: () -> Unit) {
     val preview by produceState<Bitmap?>(null, cape.texture) {
         value = withContext(Dispatchers.IO) {
             runCatching {
-                val bitmap = BitmapFactory.decodeFile(cachedCape(cape.texture!!).absolutePath)
-                val scale = bitmap.width / 64
+                val bytes = cachedCape(cape.texture!!).readBytes()
+                val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                val scale = capeScale(bytes)!!
                 Bitmap.createBitmap(bitmap, scale, scale, 10 * scale, 16 * scale)
             }.getOrNull()
         }

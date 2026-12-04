@@ -31,7 +31,7 @@ class FramePacerTest {
 
     @Test
     fun `renders every frame at 60hz`() {
-        val pacer = FramePacer()
+        val pacer = FramePacer(frame60)
         var time = 0L
         var renders = 0
 
@@ -45,7 +45,7 @@ class FramePacerTest {
 
     @Test
     fun `caps at 60fps on 120hz`() {
-        val pacer = FramePacer()
+        val pacer = FramePacer(frame60)
         val frame = 8_333_333L
         var time = 0L
         var renders = 0
@@ -68,7 +68,7 @@ class FramePacerTest {
 
     @Test
     fun `averages 60fps on 90hz`() {
-        val pacer = FramePacer()
+        val pacer = FramePacer(frame60)
         val frame = 11_111_111L
         var time = 0L
         var renders = 0
@@ -91,7 +91,7 @@ class FramePacerTest {
 
     @Test
     fun `first frame renders with zero delta`() {
-        val pacer = FramePacer()
+        val pacer = FramePacer(frame60)
         val delta = pacer.onVsync(100_000_000L)
         assertNotNull(delta)
         assertEquals(0L, delta)
@@ -99,7 +99,7 @@ class FramePacerTest {
 
     @Test
     fun `skips frames below the target interval`() {
-        val pacer = FramePacer()
+        val pacer = FramePacer(frame60)
         pacer.onVsync(0L)
         // 距上一帧仅 8.33ms，应跳过
         assertNull(pacer.onVsync(8_333_333L))
@@ -109,7 +109,7 @@ class FramePacerTest {
 
     @Test
     fun `reset clears accumulated credit`() {
-        val pacer = FramePacer()
+        val pacer = FramePacer(frame60)
         pacer.onVsync(0L)
         pacer.onVsync(16_666_667L)
         // 正常情况下下一帧 33.33ms 处会因余量跳过与否取决于携带值；重置后首帧必定步进
@@ -117,5 +117,15 @@ class FramePacerTest {
         val delta = pacer.onVsync(20_000_000L)
         assertNotNull(delta)
         assertEquals(0L, delta)
+    }
+
+    @Test
+    fun `default does not cap a 120hz screen`() {
+        val pacer = FramePacer()
+        var time = 0L
+        repeat(1200) {
+            time += 8_333_333L
+            assertNotNull(pacer.onVsync(time))
+        }
     }
 }

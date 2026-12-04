@@ -247,7 +247,7 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            // same package as the original so it updates in place; the upstream key is used when its secrets exist
+            // without STORE_PASSWORD this signs with the public debug key: it cannot update the original APK, and anyone can sign with it
             signingConfig = signingConfigs.getByName(
                 if (System.getenv("STORE_PASSWORD").isNullOrEmpty()) "debugBuild" else "releaseBuild"
             )
