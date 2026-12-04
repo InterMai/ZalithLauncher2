@@ -3277,4 +3277,20 @@
     <string name="pet_anim_group_0">Idle</string>
     <string name="pet_anim_group_1">Dance</string>
     <string name="pet_anim_group_2">Emote</string>
+    <string name="crash_cause_title">Likely cause</string>
+    <string name="crash_cause_unknown">No known cause was recognised. Check the red lines in the log below.</string>
+    <string name="crash_log_title">Last %d log lines</string>
+    <string name="crash_cause_out_of_memory">Out of memory. Raise the RAM allocation a little, or remove heavy mods and resource packs.</string>
+    <string name="crash_cause_storage_full">The device storage is full. Free some space.</string>
+    <string name="crash_cause_wrong_java">Wrong Java version. Pick a newer Java runtime in the version settings.</string>
+    <string name="crash_cause_bad_jvm_args">Java rejected a startup argument or could not start. Check the custom JVM arguments and RAM allocation.</string>
+    <string name="crash_cause_duplicate_mods">The same mod is installed more than once. Keep only one copy.</string>
+    <string name="crash_cause_mod_dependency">A mod is incompatible or a required mod is missing. Read the line below for its name.</string>
+    <string name="crash_cause_mixin">A mod failed to patch the game (mixin). Update or remove the mod named below.</string>
+    <string name="crash_cause_renderer">The renderer or graphics driver failed. Try another renderer.</string>
+    <string name="crash_cause_native_library">A native library could not be loaded. A mod may not support Android.</string>
+    <string name="crash_cause_corrupt_file">A file is damaged. Download the affected mod or game version again.</string>
+    <string name="crash_cause_missing_class">A class or method is missing, usually a mod built for another game or loader version.</string>
+    <string name="crash_cause_killed">Android stopped the game, usually to reclaim memory. Lower the RAM allocation and close other apps.</string>
+    <string name="crash_cause_native_crash">Native crash, often from the renderer or graphics driver. Try another renderer or Java runtime.</string>
 </resources>

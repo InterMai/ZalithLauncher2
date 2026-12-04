@@ -35,6 +35,7 @@ import com.movtery.zalithlauncher.context.COPY_LABEL_LINK
 import com.movtery.zalithlauncher.path.PathManager
 import com.movtery.zalithlauncher.ui.base.BaseAppCompatActivity
 import com.movtery.zalithlauncher.ui.screens.main.ErrorScreen
+import com.movtery.zalithlauncher.ui.screens.main.crashlogs.GameCrashReport
 import com.movtery.zalithlauncher.ui.screens.main.crashlogs.ShareLinkOperation
 import com.movtery.zalithlauncher.ui.theme.ZalithLauncherTheme
 import com.movtery.zalithlauncher.ui.theme.backgroundColor
@@ -105,6 +106,7 @@ class ErrorActivity : BaseAppCompatActivity() {
                     message = message,
                     messageBody = messageBody,
                     crashType = CrashType.GAME_CRASH,
+                    jvmCrash = jvmCrash,
                     logFile = File(jvmCrash.logPath).also { file ->
                         //检查日志文件是否适合上传
                         viewModel.check(file)
@@ -172,6 +174,9 @@ class ErrorActivity : BaseAppCompatActivity() {
                             text = errorMessage.message,
                             style = MaterialTheme.typography.bodyMedium
                         )
+                        errorMessage.jvmCrash?.let { crash ->
+                            GameCrashReport(logFile, crash.code, crash.isSignal)
+                        }
                         Text(
                             text = errorMessage.messageBody,
                             style = MaterialTheme.typography.bodyMedium
@@ -186,7 +191,8 @@ class ErrorActivity : BaseAppCompatActivity() {
         val message: String,
         val messageBody: String,
         val crashType: CrashType,
-        val logFile: File
+        val logFile: File,
+        val jvmCrash: JvmCrash? = null
     )
 }
 

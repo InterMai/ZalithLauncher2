@@ -1511,4 +1511,20 @@
     <string name="pet_anim_group_0">Idle</string>
     <string name="pet_anim_group_1">Dance</string>
     <string name="pet_anim_group_2">Emote</string>
+    <string name="crash_cause_title">Kemungkinan penyebab</string>
+    <string name="crash_cause_unknown">Penyebabnya belum dikenali. Cek baris merah pada log di bawah.</string>
+    <string name="crash_log_title">%d baris log terakhir</string>
+    <string name="crash_cause_out_of_memory">Memori habis. Naikkan alokasi RAM sedikit, atau kurangi mod dan resource pack yang berat.</string>
+    <string name="crash_cause_storage_full">Penyimpanan HP penuh. Kosongkan sebagian.</string>
+    <string name="crash_cause_wrong_java">Versi Java tidak cocok. Pilih Java yang lebih baru di pengaturan versi.</string>
+    <string name="crash_cause_bad_jvm_args">Java menolak argumen atau gagal dijalankan. Cek argumen JVM tambahan dan alokasi RAM.</string>
+    <string name="crash_cause_duplicate_mods">Ada mod yang terpasang lebih dari satu kali. Sisakan satu saja.</string>
+    <string name="crash_cause_mod_dependency">Ada mod yang tidak cocok atau mod wajib belum dipasang. Lihat baris di bawah untuk namanya.</string>
+    <string name="crash_cause_mixin">Ada mod yang gagal memodifikasi game (mixin). Update atau hapus mod yang disebut di bawah.</string>
+    <string name="crash_cause_renderer">Renderer atau driver grafis gagal. Coba renderer lain.</string>
+    <string name="crash_cause_native_library">Library native gagal dimuat. Mungkin ada mod yang tidak mendukung Android.</string>
+    <string name="crash_cause_corrupt_file">Ada file yang rusak. Unduh ulang mod atau versi game tersebut.</string>
+    <string name="crash_cause_missing_class">Ada class atau method yang hilang, biasanya mod untuk versi game atau loader lain.</string>
+    <string name="crash_cause_killed">Game dihentikan Android, biasanya karena memori. Turunkan alokasi RAM dan tutup aplikasi lain.</string>
+    <string name="crash_cause_native_crash">Crash native, sering karena renderer atau driver grafis. Coba renderer atau Java lain.</string>
 </resources>
