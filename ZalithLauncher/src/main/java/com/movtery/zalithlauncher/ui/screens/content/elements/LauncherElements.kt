@@ -561,7 +561,9 @@ fun Background(
     val blur = LauncherSettings.backgroundBlur.state
     val opacity = LauncherSettings.launcherBackgroundOpacity.state
     val backgroundMode = LauncherSettings.backgroundBlurType.state == BackgroundBlur.Background
+    val panorama = viewModel.panorama
     val contentKind = when {
+        panorama != null -> BackgroundContentKind.ANIMATED_IMAGE
         !viewModel.isValid -> BackgroundContentKind.NONE
         viewModel.isVideo && allowVideo -> BackgroundContentKind.VIDEO
         viewModel.isImage && viewModel.isAnimatedImage -> BackgroundContentKind.ANIMATED_IMAGE
@@ -591,6 +593,7 @@ fun Background(
     ) {
         if (viewModel.isValid) {
             when {
+                panorama != null -> PanoramaBackground(panorama, Modifier.fillMaxSize())
                 viewModel.isVideo && allowVideo -> {
                     VideoPlayer(
                         videoUri = Uri.fromFile(viewModel.backgroundFile),

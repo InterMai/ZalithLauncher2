@@ -19,6 +19,7 @@
 package com.movtery.zalithlauncher.viewmodel
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
@@ -36,18 +37,21 @@ import androidx.compose.ui.unit.toSize
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.movtery.zalithlauncher.context.copyLocalFile
+import com.movtery.zalithlauncher.game.version.installed.VersionsManager
 import com.movtery.zalithlauncher.path.PathManager
 import com.movtery.zalithlauncher.setting.LauncherSettings
+import com.movtery.zalithlauncher.ui.screens.content.elements.loadPanorama
 import com.movtery.zalithlauncher.utils.image.isGifFile
 import com.movtery.zalithlauncher.utils.image.isImageFile
 import com.movtery.zalithlauncher.utils.video.isVideoFile
+import java.io.File
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.apache.commons.io.FileUtils
-import java.io.File
-import kotlin.math.roundToInt
 
 /**
  * 启动器背景管理
@@ -55,29 +59,41 @@ import kotlin.math.roundToInt
 class BackgroundViewModel: ViewModel() {
     val backgroundFile: File = PathManager.FILE_LAUNCHER_BACKGROUND
 
+    private var fileValid by mutableStateOf(false)
+    private var fileIsVideo by mutableStateOf(false)
+    private var fileIsImage by mutableStateOf(false)
+    private var fileIsAnimated by mutableStateOf(false)
+
     /**
-     * 背景文件是否有效（存在，且是有效的视频或图片）
+     * 当前所选版本的全景图，开启全景背景且读取成功时非空，优先于背景文件
      */
-    var isValid by mutableStateOf(false)
+    var panorama by mutableStateOf<List<Bitmap>?>(null)
         private set
 
     /**
-     * 背景文件是一个视频
+     * 用户导入的背景文件有效
      */
-    var isVideo by mutableStateOf(false)
-        private set
+    val hasCustomFile: Boolean get() = fileValid
 
     /**
-     * 背景文件是一个图片
+     * 有可显示的背景（全景图，或有效的视频/图片）
      */
-    var isImage by mutableStateOf(false)
-        private set
+    val isValid: Boolean get() = panorama != null || fileValid
+
+    /**
+     * 当前显示的是视频背景
+     */
+    val isVideo: Boolean get() = panorama == null && fileIsVideo
+
+    /**
+     * 当前显示的是图片背景
+     */
+    val isImage: Boolean get() = panorama == null && fileIsImage
 
     /**
      * 背景文件是 GIF，按动态背景处理，避免把动画固定为首帧
      */
-    var isAnimatedImage by mutableStateOf(false)
-        private set
+    val isAnimatedImage: Boolean get() = panorama == null && fileIsAnimated
 
     var refreshTrigger by mutableStateOf(false)
         private set
@@ -141,10 +157,10 @@ class BackgroundViewModel: ViewModel() {
         }
         //更新状态
         withContext(Dispatchers.Main) {
-            isImage = isImage0
-            isVideo = isVideo0
-            isAnimatedImage = isAnimatedImage0
-            isValid = backgroundFile.exists() && (isImage0 || isVideo0)
+            fileIsImage = isImage0
+            fileIsVideo = isVideo0
+            fileIsAnimated = isAnimatedImage0
+            fileValid = backgroundFile.exists() && (isImage0 || isVideo0)
             refreshTrigger = !refreshTrigger
         }
     }
@@ -152,6 +168,16 @@ class BackgroundViewModel: ViewModel() {
     init {
         viewModelScope.launch(Dispatchers.Main) {
             updateState()
+        }
+
+        viewModelScope.launch(Dispatchers.Main) {
+            combine(
+                LauncherSettings.panoramaBackground.flow,
+                VersionsManager.currentVersion
+            ) { enabled, version -> version.takeIf { enabled } }
+                .collectLatest { version ->
+                    panorama = version?.let { withContext(Dispatchers.IO) { loadPanorama(it) } }
+                }
         }
 
         viewModelScope.launch {

@@ -91,6 +91,11 @@ object LauncherSettings : SettingsRegistry() {
     val launcherTaskMenuExpanded = boolSetting("launcherTaskMenuExpanded", true)
 
     /**
+     * 使用当前所选版本的主菜单全景图作为启动器背景
+     */
+    val panoramaBackground = boolSetting("panoramaBackground", false)
+
+    /**
      * 启动器背景元素不透明度
      */
     val launcherBackgroundOpacity = intSetting("launcherBackgroundOpacity", 80, 20..100)
