@@ -309,6 +309,11 @@ class PetController(
         post { PetLibNative.nativePlayInteract(ptr) }
     }
 
+    /** 立即播放第 [index] 个随机待机/舞蹈/表情动画（0..14） */
+    fun playSub(index: Int) {
+        post { PetLibNative.nativePlaySub(ptr, index) }
+    }
+
     /**
      * 归一化坐标命中测试，结果异步回到调用方的回调
      * @param x 横坐标（0..1）

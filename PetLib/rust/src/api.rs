@@ -184,6 +184,10 @@ impl PetModel {
     }
 
     /// 点击反应动画。
+    pub fn play_sub(&mut self, index: usize) {
+        self.skeleton.play_sub(index);
+    }
+
     pub fn play_interact(&mut self) {
         self.skeleton.play_interact();
     }

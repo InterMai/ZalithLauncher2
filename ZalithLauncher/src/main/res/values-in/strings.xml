@@ -1492,4 +1492,22 @@
     <string name="account_change_cape_from_file">Dari File</string>
     <string name="account_cape_equipped">Cape terpasang</string>
     <string name="account_cape_custom">Cape sendiri</string>
+    <string name="pet_anim_0">Idle 1</string>
+    <string name="pet_anim_1">Idle 2</string>
+    <string name="pet_anim_2">Idle 3</string>
+    <string name="pet_anim_3">Celingak-celinguk</string>
+    <string name="pet_anim_4">Meregangkan badan</string>
+    <string name="pet_anim_5">Joget lompat</string>
+    <string name="pet_anim_6">Disko</string>
+    <string name="pet_anim_7">Goyang pinggang</string>
+    <string name="pet_anim_8">Robot</string>
+    <string name="pet_anim_9">Goyang tangan</string>
+    <string name="pet_anim_10">Melambai</string>
+    <string name="pet_anim_11">Tepuk tangan</string>
+    <string name="pet_anim_12">Sorak</string>
+    <string name="pet_anim_13">Membungkuk</string>
+    <string name="pet_anim_14">Angkat bahu</string>
+    <string name="pet_anim_group_0">Idle</string>
+    <string name="pet_anim_group_1">Dance</string>
+    <string name="pet_anim_group_2">Emote</string>
 </resources>

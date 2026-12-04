@@ -60,10 +60,12 @@ fun PetPreview(
     modifier: Modifier = Modifier,
     tapReaction: PetTapReaction = PetTapReaction.Squash,
     dragYaw: Boolean = true,
+    onLongPress: () -> Unit = {},
 ) {
     val gestureModifier = Modifier.let {
-        if (tapReaction != PetTapReaction.None) it.then(Modifier.pointerInput(controller, tapReaction) {
+        if (tapReaction != PetTapReaction.None) it.then(Modifier.pointerInput(controller, tapReaction, onLongPress) {
             detectTapGestures(
+                onLongPress = { onLongPress() },
                 onPress = { offset ->
                     if (size.width > 0 && size.height > 0) {
                         controller.hitTest(

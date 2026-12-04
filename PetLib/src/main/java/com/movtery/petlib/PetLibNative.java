@@ -95,6 +95,8 @@ final class PetLibNative {
 
     static native void nativePlayInteract(long ptr);
 
+    static native void nativePlaySub(long ptr, int index);
+
     /**
      * 渲染一帧，结果直写 bitmap 的像素内存（RGBA_8888、行连续、尺寸匹配）
      */

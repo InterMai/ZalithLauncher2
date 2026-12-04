@@ -471,6 +471,24 @@ impl Skeleton {
             .push(Track::oneshot(Source::Interact, clip::INTERACT_DURATION));
     }
 
+    /// 立即播放一个随机待机子动画（下标含模型自带与程序化，越界忽略）。
+    pub fn play_sub(&mut self, index: usize) {
+        let total = self.sub_indices.len() + PROC_COUNT;
+        if index >= total || !matches!(self.animation, Some((AnimationId::Idle, ..))) {
+            return;
+        }
+        for track in &mut self.tracks {
+            if track.is_base() || track.is_oneshot() {
+                track.target = 0.;
+            }
+        }
+        let duration = match self.sub_indices.get(index) {
+            Some(&i) => clip::clip_duration(&self.model.clips[i]),
+            None => proc_duration(index - self.sub_indices.len()),
+        };
+        self.tracks.push(Track::oneshot(Source::Sub(index), duration));
+    }
+
     /// 播放点按压扁。`now` 仅为兼容保留，内部使用有界相位计时。
     pub fn squash_tap(&mut self, _now: f32) {
         self.squash_phase = Some(0.);

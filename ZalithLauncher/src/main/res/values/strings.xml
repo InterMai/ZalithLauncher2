@@ -3258,4 +3258,22 @@
     <string name="account_change_cape_from_file">From File</string>
     <string name="account_cape_equipped">Cape equipped</string>
     <string name="account_cape_custom">Custom cape</string>
+    <string name="pet_anim_0">Idle 1</string>
+    <string name="pet_anim_1">Idle 2</string>
+    <string name="pet_anim_2">Idle 3</string>
+    <string name="pet_anim_3">Look around</string>
+    <string name="pet_anim_4">Stretch</string>
+    <string name="pet_anim_5">Hop dance</string>
+    <string name="pet_anim_6">Disco</string>
+    <string name="pet_anim_7">Hip twist</string>
+    <string name="pet_anim_8">Robot</string>
+    <string name="pet_anim_9">Floss</string>
+    <string name="pet_anim_10">Wave</string>
+    <string name="pet_anim_11">Clap</string>
+    <string name="pet_anim_12">Cheer</string>
+    <string name="pet_anim_13">Bow</string>
+    <string name="pet_anim_14">Shrug</string>
+    <string name="pet_anim_group_0">Idle</string>
+    <string name="pet_anim_group_1">Dance</string>
+    <string name="pet_anim_group_2">Emote</string>
 </resources>

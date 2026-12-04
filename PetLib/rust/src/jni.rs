@@ -528,6 +528,21 @@ pub extern "system" fn Java_com_movtery_petlib_PetLibNative_nativePlaySwing(
 }
 
 #[no_mangle]
+pub extern "system" fn Java_com_movtery_petlib_PetLibNative_nativePlaySub(
+    _env: JNIEnv,
+    _class: JClass,
+    ptr: jlong,
+    index: jint,
+) {
+    guard(|| {
+        // SAFETY: 句柄由宿主渲染线程独占使用。
+        if let Some(model) = unsafe { model_from(ptr) } {
+            model.play_sub(index.max(0) as usize);
+        }
+    })
+}
+
+#[no_mangle]
 pub extern "system" fn Java_com_movtery_petlib_PetLibNative_nativePlayInteract(
     _env: JNIEnv,
     _class: JClass,

@@ -130,6 +130,9 @@ internal fun calculatePetCameraDistance(width: Int, height: Int, safeAreaPx: Flo
  * 独立窗口中的预览与事件泵不同坐标系，应传 false
  * @param safeArea 人物四周预留的安全距离
  */
+/** 播放指定随机动画的请求；每次新建实例即触发一次播放 */
+class PetPlayRequest(val index: Int)
+
 @Composable
 fun PetModelView(
     modifier: Modifier = Modifier,
@@ -145,6 +148,8 @@ fun PetModelView(
     animationSpeed: Float = 1f,
     tapReaction: PetTapReaction = PetTapReaction.Squash,
     dragYaw: Boolean = true,
+    playRequest: PetPlayRequest? = null,
+    onLongPress: () -> Unit = {},
     gazeEnabled: Boolean = true,
     safeArea: Dp = 8.dp,
 ) {
@@ -170,6 +175,9 @@ fun PetModelView(
         if (animation != null) {
             petController.playAnimation(animation, animationSpeed)
         }
+    }
+    LaunchedEffect(petController, playRequest) {
+        playRequest?.let { petController.playSub(it.index) }
     }
     LaunchedEffect(petController, yaw) {
         petController.setModelYaw(yaw)
@@ -212,6 +220,7 @@ fun PetModelView(
             previewSize = it.size
         },
         tapReaction = tapReaction,
-        dragYaw = dragYaw
+        dragYaw = dragYaw,
+        onLongPress = onLongPress
     )
 }
