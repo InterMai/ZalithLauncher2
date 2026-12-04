@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.main
 
+import com.movtery.zalithlauncher.ui.components.maskReveal
 import androidx.compose.foundation.layout.widthIn
 import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
@@ -47,7 +48,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.movtery.zalithlauncher.ui.components.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -358,6 +359,7 @@ private fun <E: TitledNavKey> TopBar(
 
                     AndroidStringText(
                         text = titleText,
+                        modifier = Modifier.maskReveal(),
                         style = style,
                         softWrap = softWarp,
                         maxLines = maxLines

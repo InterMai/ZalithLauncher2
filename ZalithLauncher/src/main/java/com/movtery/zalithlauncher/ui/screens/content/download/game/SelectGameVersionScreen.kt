@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download.game
 
+import com.movtery.zalithlauncher.ui.components.SkeletonList
 import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Image
@@ -42,8 +43,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearWavyProgressIndicator
+import com.movtery.zalithlauncher.ui.components.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -273,15 +273,7 @@ private fun SelectGameVersionContent(
         ) {
             when (val state = viewModel.versionState) {
                 is VersionState.Loading -> {
-                    Box(
-                        Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        LinearWavyProgressIndicator(
-                            modifier = Modifier.width(168.dp),
-                            wavelength = 32.dp
-                        )
-                    }
+                    SkeletonList()
                 }
 
                 is VersionState.Failure -> {

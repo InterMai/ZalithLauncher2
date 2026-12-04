@@ -19,8 +19,8 @@
 package com.movtery.zalithlauncher.ui.screens.content.elements
 
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.OutlinedButton
+import com.movtery.zalithlauncher.ui.components.FilledTonalButton
+import com.movtery.zalithlauncher.ui.components.OutlinedButton
 import com.movtery.zalithlauncher.ui.components.LenisFling
 import android.net.Uri
 import androidx.activity.compose.ManagedActivityResultLauncher
@@ -49,11 +49,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
+import com.movtery.zalithlauncher.ui.components.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.movtery.zalithlauncher.ui.components.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface

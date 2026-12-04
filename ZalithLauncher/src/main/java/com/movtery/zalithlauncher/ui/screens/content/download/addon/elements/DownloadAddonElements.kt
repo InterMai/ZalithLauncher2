@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download.addon.elements
 
+import com.movtery.zalithlauncher.ui.components.parallax
 import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -588,6 +589,7 @@ fun ScreenshotItemLayout(
                         .fillMaxWidth()
                         .aspectRatio(painter.intrinsicSize.width / painter.intrinsicSize.height)
                         .clip(shape)
+                        .parallax()
                 )
             }
         }

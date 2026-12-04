@@ -18,6 +18,9 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.versions
 
+import androidx.compose.ui.draw.clipToBounds
+import com.movtery.zalithlauncher.ui.components.parallax
+import com.movtery.zalithlauncher.ui.components.SkeletonList
 import com.movtery.zalithlauncher.ui.components.LenisFling
 import com.movtery.zalithlauncher.ui.components.pressScale
 import android.content.ContentResolver
@@ -59,8 +62,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LoadingIndicator
+import com.movtery.zalithlauncher.ui.components.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -530,7 +532,7 @@ fun ScreenshotsManagerScreen(
                                     modifier = Modifier.fillMaxSize(),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    LoadingIndicator()
+                                    SkeletonList()
                                 }
                             }
                         }
@@ -824,6 +826,7 @@ private fun ScreenshotItemLayout(
     Surface(
         modifier = modifier
             .graphicsLayer(scaleY = scale.value, scaleX = scale.value)
+            .pressScale(pressedScale = 0.96f)
             .border(width = borderWidth, color = borderColor, shape = shape),
         shape = shape,
         color = itemColor,
@@ -851,7 +854,10 @@ private fun ScreenshotItemLayout(
                 model = info.file,
                 contentDescription = info.name,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clipToBounds()
+                    .parallax()
             )
 
             Box(

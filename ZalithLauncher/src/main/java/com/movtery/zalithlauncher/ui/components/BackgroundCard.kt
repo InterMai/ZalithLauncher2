@@ -104,7 +104,7 @@ fun BackgroundCard(
     content: @Composable @UiComposable ColumnScope.() -> Unit
 ) {
     Card(
-        modifier = modifier,
+        modifier = modifier.pressScale(enabled, 0.96f),
         shape = shape,
         colors = colors,
         elevation = elevation,

@@ -18,6 +18,8 @@
 
 package com.movtery.zalithlauncher.ui.screens
 
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.scaleIn
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.FiniteAnimationSpec
@@ -126,8 +128,12 @@ fun <T : Any> rememberTransitionSpec(): AnimatedContentTransitionScope<Scene<T>>
     return remember(level) {
         val transform: AnimatedContentTransitionScope<Scene<T>>.() -> ContentTransform = {
             val window = SwapClock.record(initialState, targetState)
+            val delay = window.enterDelayMillis
+            val duration = SwapTimeline.swapTime(SwapTimeline.ENTER_ITEM)
             ContentTransform(
-                fadeIn(animationSpec = snap(delayMillis = window.enterDelayMillis)),
+                fadeIn(tween(SwapTimeline.swapTime(SwapTimeline.ENTER_ALPHA), delay)) +
+                        slideInHorizontally(tween(duration, delay)) { width -> width / 8 } +
+                        scaleIn(tween(duration, delay), initialScale = 0.96f),
                 fadeOut(animationSpec = snap(delayMillis = window.exitDelayMillis)),
             )
         }

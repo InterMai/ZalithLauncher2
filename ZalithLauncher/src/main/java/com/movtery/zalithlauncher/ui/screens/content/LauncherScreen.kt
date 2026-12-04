@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import com.movtery.zalithlauncher.ui.components.maskReveal
 import com.movtery.zalithlauncher.ui.screens.content.elements.capeScale
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
@@ -54,7 +55,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.movtery.zalithlauncher.ui.components.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -516,6 +517,7 @@ private fun VersionsContent(
                 ) {
                     MarqueeText(
                         text = version.getVersionName(),
+                        modifier = Modifier.maskReveal(version.getVersionName()),
                         style = MaterialTheme.typography.labelMedium,
                     )
                     if (version.isValid()) {

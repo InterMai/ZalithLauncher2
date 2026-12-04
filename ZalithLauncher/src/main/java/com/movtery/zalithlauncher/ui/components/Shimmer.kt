@@ -18,6 +18,25 @@
 
 package com.movtery.zalithlauncher.ui.components
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -57,7 +76,7 @@ fun Modifier.infiniteShimmer(
 }
 
 /**
- * 无限循环闪烁Box，可用于制作加载时骨架
+ * 带扫光效果的加载占位块
  */
 @Composable
 fun ShimmerBox(
@@ -65,14 +84,49 @@ fun ShimmerBox(
     color: Color = Color.Gray,
     shape: Shape = RectangleShape
 ) {
-
-
-    Box(
-        modifier = modifier
-            .infiniteShimmer()
-            .background(
-                color = color,
-                shape = shape
-            )
+    val progress by rememberInfiniteTransition().animateFloat(
+        initialValue = -1f,
+        targetValue = 2f,
+        animationSpec = infiniteRepeatable(tween(durationMillis = 1200, easing = LinearEasing))
     )
+    Box(
+        modifier = modifier.drawBehind {
+            val base = color.copy(alpha = 0.25f)
+            val brush = Brush.linearGradient(
+                colors = listOf(base, color.copy(alpha = 0.6f), base),
+                start = Offset(size.width * (progress - 0.5f), 0f),
+                end = Offset(size.width * (progress + 0.5f), size.height)
+            )
+            drawOutline(shape.createOutline(size, layoutDirection, this), brush)
+        }
+    )
+}
+
+/**
+ * 列表加载时的骨架屏
+ */
+@Composable
+fun SkeletonList(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .clipToBounds()
+            .padding(all = 12.dp)
+            .semantics { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate },
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        val shape = RoundedCornerShape(8.dp)
+        repeat(6) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                ShimmerBox(Modifier.size(48.dp), shape = shape)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ShimmerBox(Modifier.fillMaxWidth(0.6f).height(14.dp), shape = shape)
+                    ShimmerBox(Modifier.fillMaxWidth(0.9f).height(10.dp), shape = shape)
+                }
+            }
+        }
+    }
 }
