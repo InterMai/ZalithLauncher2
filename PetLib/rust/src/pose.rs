@@ -487,6 +487,7 @@ impl Skeleton {
             None => proc_duration(index - self.sub_indices.len()),
         };
         self.tracks.push(Track::oneshot(Source::Sub(index), duration));
+        self.idle_clips.note_played(index);
     }
 
     /// 播放点按压扁。`now` 仅为兼容保留，内部使用有界相位计时。
@@ -743,7 +744,7 @@ impl Skeleton {
             GazeTarget::None => None,
             t => Some(t),
         };
-        let (head_target, tau) = match gaze_req.filter(|_| self.head_follow()) {
+        let (head_target, tau) = match gaze_req.filter(|_| self.head_follow() && self.model_pitch.abs() < 1.05) {
             Some(_) if self.joints.head.is_some() => {
                 let raw = self.solve_gaze(rig);
                 // 背对切断（迟滞）：model_yaw 即相对相机正面的偏航

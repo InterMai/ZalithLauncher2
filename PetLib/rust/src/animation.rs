@@ -226,7 +226,7 @@ pub(crate) fn evaluate_procedural(kind: usize, t: f32) -> AnimFrame {
         }
         // 鞠躬：停一拍再起身
         10 => {
-            let k = ((t / d) * PI).sin().powf(0.5);
+            let k = ((t / d) * PI).sin().max(0.).sqrt();
             f.body_rot.x = 0.9 * k;
             f.head_rot.x = 0.2 * k;
             f.arms = [Vec3::new(0.4 * k, 0., -0.1), Vec3::new(0.4 * k, 0., 0.1)];
@@ -319,6 +319,25 @@ mod tests {
         }
         assert!(a.head_rot.abs_diff_eq(b.head_rot, 1e-3));
         assert!((a.cape_x - b.cape_x).abs() < 1e-3);
+    }
+
+    /// 程序化动作首尾必须落回静止姿态，否则播完会瞬间跳变
+    #[test]
+    fn procedural_starts_and_ends_at_rest() {
+        let rest = AnimFrame::rest();
+        for k in 0..PROC_COUNT {
+            for t in [0., proc_duration(k)] {
+                let f = evaluate_procedural(k, t);
+                assert!(f.body_rot.abs_diff_eq(rest.body_rot, 1e-4), "kind {k} body");
+                assert!(f.head_rot.abs_diff_eq(rest.head_rot, 1e-4), "kind {k} head");
+                assert!(f.body_pos.abs_diff_eq(rest.body_pos, 1e-4), "kind {k} pos");
+                for j in 0..2 {
+                    assert!(f.arms[j].abs_diff_eq(rest.arms[j], 1e-4), "kind {k} arm {j}");
+                    assert!(f.legs[j].abs_diff_eq(rest.legs[j], 1e-4), "kind {k} leg {j}");
+                }
+                assert!((f.cape_x - rest.cape_x).abs() < 1e-4, "kind {k} cape");
+            }
+        }
     }
 
     #[test]

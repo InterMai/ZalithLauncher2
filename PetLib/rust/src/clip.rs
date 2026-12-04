@@ -206,6 +206,12 @@ impl IdleClips {
         self.countdown = SUB_INTERVAL;
     }
 
+    /// 手动播放了第 index 个子动画：下次随机不重复它，并重新计时
+    pub(crate) fn note_played(&mut self, index: usize) {
+        self.last_sub = Some(index);
+        self.countdown = SUB_INTERVAL;
+    }
+
     pub(crate) fn rearm(&mut self) {
         self.countdown = SUB_INTERVAL;
     }

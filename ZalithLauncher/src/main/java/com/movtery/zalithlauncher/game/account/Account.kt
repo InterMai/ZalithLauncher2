@@ -129,6 +129,7 @@ data class Account(
             CapeFileDownloader().download(url, tempFile, profileId)
             if (targetFile.exists()) FileUtils.deleteQuietly(targetFile)
             FileUtils.moveFile(tempFile, targetFile)
+            writeCapeName(null)
             Logger.info(TAG, "Update cape success")
         }.onFailure { e ->
             FileUtils.deleteQuietly(tempFile)

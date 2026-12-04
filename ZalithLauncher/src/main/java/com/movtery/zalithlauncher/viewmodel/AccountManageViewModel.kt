@@ -590,10 +590,12 @@ class AccountManageViewModel @AssistedInject constructor(
                             if (activeCapeFile.exists()) {
                                 runCatching {
                                     activeCapeFile.copyTo(targetCape, overwrite = true)
+                                    account.writeCapeName(activeCape.alias)
                                 }
                             }
                         } else {
                             FileUtils.deleteQuietly(targetCape)
+                            account.writeCapeName(null)
                         }
 
                         _accountCapeOpMap.update { it + (account.uniqueUUID to profile.capes) }
@@ -648,9 +650,11 @@ class AccountManageViewModel @AssistedInject constructor(
                     val capeFile = cape.getFile(PathManager.DIR_ACCOUNT_CAPE)
                     val targetCape = account.getCapeFile()
                     FileUtils.deleteQuietly(targetCape)
+                    account.writeCapeName(null)
                     if (!isReset && capeFile.exists()) {
                         runCatching {
                             capeFile.copyTo(targetCape)
+                            account.writeCapeName(cape.alias)
                         }
                     }
 
