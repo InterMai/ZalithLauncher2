@@ -19,5 +19,57 @@
 package com.movtery.zalithlauncher.ui.theme
 
 import androidx.compose.material3.Typography
+import androidx.compose.ui.text.ExperimentalTextApi
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
+import androidx.compose.ui.text.font.FontWeight
+import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.setting.enums.LauncherFont
 
 val AppTypography = Typography()
+
+@OptIn(ExperimentalTextApi::class)
+private fun variableFamily(resId: Int) = FontFamily(
+    listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold).map { weight ->
+        Font(resId, weight, variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)))
+    }
+)
+
+private fun LauncherFont.fontFamily(): FontFamily? = when (this) {
+    LauncherFont.DEFAULT -> null
+    LauncherFont.MINECRAFT -> FontFamily(Font(R.font.monocraft))
+    LauncherFont.POPPINS -> FontFamily(
+        Font(R.font.poppins),
+        Font(R.font.poppins_medium, FontWeight.Medium),
+        Font(R.font.poppins_bold, FontWeight.Bold)
+    )
+    LauncherFont.NUNITO -> variableFamily(R.font.nunito)
+    LauncherFont.COMFORTAA -> variableFamily(R.font.comfortaa)
+    LauncherFont.JETBRAINS_MONO -> variableFamily(R.font.jetbrains_mono)
+}
+
+fun appTypography(font: LauncherFont): Typography {
+    val family = font.fontFamily() ?: return AppTypography
+    fun TextStyle.withFont() = copy(fontFamily = family)
+    return with(AppTypography) {
+        copy(
+            displayLarge = displayLarge.withFont(),
+            displayMedium = displayMedium.withFont(),
+            displaySmall = displaySmall.withFont(),
+            headlineLarge = headlineLarge.withFont(),
+            headlineMedium = headlineMedium.withFont(),
+            headlineSmall = headlineSmall.withFont(),
+            titleLarge = titleLarge.withFont(),
+            titleMedium = titleMedium.withFont(),
+            titleSmall = titleSmall.withFont(),
+            bodyLarge = bodyLarge.withFont(),
+            bodyMedium = bodyMedium.withFont(),
+            bodySmall = bodySmall.withFont(),
+            labelLarge = labelLarge.withFont(),
+            labelMedium = labelMedium.withFont(),
+            labelSmall = labelSmall.withFont()
+        )
+    }
+}

@@ -79,6 +79,21 @@ private const val PET_HEIGHT_RESERVE = 1.05f
 /** 最小相对距离 0.8，即最多放大到原始取景的 1.25 倍。 */
 private const val PET_MIN_CAMERA_DISTANCE = 0.8f
 
+/** Minecraft draws the player at 0.9375, so one block is this many model pixels */
+const val PET_BLOCK_UNITS = 16f / 0.9375f
+
+/** sin / cos of PetLib's fixed camera elevation (VIEW_FORWARD in render.rs) */
+const val PET_VIEW_SIN = 23f / 79.555f
+private const val PET_VIEW_COS = 0.9573f
+
+/** Screen pixels per model pixel in a [PetModelView] of this size */
+fun petScreenScale(width: Int, height: Int, safeAreaPx: Float): Float =
+    width / PET_LEGACY_FRAME_SIZE / calculatePetCameraDistance(width, height, safeAreaPx)
+
+/** Screen y of a point on the model's vertical axis; feet are 0, the camera looks at 15 */
+fun petScreenY(modelY: Float, height: Int, scale: Float): Float =
+    height / 2f - (modelY - 15f) * PET_VIEW_COS * scale
+
 /** 光照的方位角（度） */
 const val PET_DEFAULT_LIGHT_AZIMUTH = 20f
 /** 光照的仰角（度） */

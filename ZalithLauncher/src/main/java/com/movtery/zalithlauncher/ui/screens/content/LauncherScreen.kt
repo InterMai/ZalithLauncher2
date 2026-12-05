@@ -18,6 +18,14 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import com.movtery.zalithlauncher.ui.components.PET_BLOCK_UNITS
+import com.movtery.zalithlauncher.ui.components.PET_VIEW_SIN
+import com.movtery.zalithlauncher.ui.components.petScreenScale
+import com.movtery.zalithlauncher.ui.components.petScreenY
 import com.movtery.zalithlauncher.ui.components.maskReveal
 import com.movtery.zalithlauncher.ui.screens.content.elements.capeScale
 import androidx.compose.ui.graphics.FilterQuality
@@ -26,9 +34,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.foundation.Image
 import android.graphics.BitmapFactory
 import android.graphics.Bitmap
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import com.movtery.zalithlauncher.ui.components.PetPlayRequest
@@ -664,7 +670,7 @@ private fun PetModelContent(
     var showAnimMenu by remember { mutableStateOf(false) }
     var playRequest by remember { mutableStateOf<PetPlayRequest?>(null) }
 
-    Box(
+    BoxWithConstraints(
         modifier = modifier.pointerInput(Unit) {
             var dragged = 0f
             detectHorizontalDragGestures(
@@ -679,22 +685,27 @@ private fun PetModelContent(
             }
         }
     ) {
-        //soft round contact shadow under the feet so the model sits on the card instead of floating
+        val width = constraints.maxWidth
+        val height = constraints.maxHeight
+        val density = LocalDensity.current
+        //same safe area as PetModelView's default
+        val scale = petScreenScale(width, height, with(density) { 8.dp.toPx() })
+
+        //vanilla entity shadow: a circle of 0.5 block radius flat on the ground under the feet
         Canvas(modifier = Modifier.fillMaxSize()) {
-            val w = size.width * 0.34f
-            val h = w * 0.22f
-            val c = Offset(size.width / 2f, size.height * 0.93f)
-            withTransform({ translate(c.x, c.y); scale(1f, h / w, Offset.Zero) }) {
+            val radius = 0.5f * PET_BLOCK_UNITS * scale
+            val center = Offset(size.width / 2f, petScreenY(0f, height, scale))
+            withTransform({ scale(1f, PET_VIEW_SIN, center) }) {
                 drawCircle(
                     brush = Brush.radialGradient(
-                        0f to Color.Black.copy(alpha = 0.55f),
-                        0.6f to Color.Black.copy(alpha = 0.3f),
+                        0f to Color.Black.copy(alpha = 0.5f),
+                        0.7f to Color.Black.copy(alpha = 0.4f),
                         1f to Color.Transparent,
-                        center = Offset.Zero,
-                        radius = w
+                        center = center,
+                        radius = radius
                     ),
-                    radius = w,
-                    center = Offset.Zero
+                    radius = radius,
+                    center = center
                 )
             }
         }
@@ -754,24 +765,37 @@ private fun PetModelContent(
             }
         }
 
-        //like the in-game name tag: white text on a translucent dark box, tap to switch account
+        //vanilla name tag: 25% black square box, Minecraft font, 0.5 block above a 1.8 block player.
+        //one font pixel is 0.025 block. Tap to switch account
+        val fontPixel = 0.025f * PET_BLOCK_UNITS * scale
+        val tagBottom = petScreenY(2.07f * PET_BLOCK_UNITS, height, scale)
         Text(
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .padding(top = 8.dp)
+                .layout { measurable, tagConstraints ->
+                    val tag = measurable.measure(tagConstraints)
+                    layout(tag.width, tag.height) {
+                        tag.place(0, (tagBottom.roundToInt() - tag.height).coerceAtLeast(0))
+                    }
+                }
                 .guideNode(
                     key = GuideKeys.Main.Step.Account,
-                    holeShape = RoundedCornerShape(4.dp),
+                    holeShape = RectangleShape,
                     preferSide = GuideSide.Below
                 )
-                .clip(RoundedCornerShape(4.dp))
-                .background(Color.Black.copy(alpha = 0.4f))
+                .background(Color.Black.copy(alpha = 0.25f))
                 .clickable(onClick = onAccountClick)
-                .padding(horizontal = 8.dp, vertical = 3.dp),
+                .padding(horizontal = with(density) { fontPixel.toDp() }),
             text = account?.username ?: stringResource(R.string.account_add_new_account),
             color = Color.White,
             maxLines = 1,
-            style = MaterialTheme.typography.titleSmall
+            style = with(density) {
+                TextStyle(
+                    fontFamily = FontFamily(Font(R.font.monocraft)),
+                    fontSize = (8f * fontPixel).toSp(),
+                    lineHeight = (9f * fontPixel).toSp()
+                )
+            }
         )
     }
 }
