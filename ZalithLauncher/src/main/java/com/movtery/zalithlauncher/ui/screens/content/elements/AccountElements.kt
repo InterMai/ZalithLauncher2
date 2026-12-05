@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.elements
 
+import com.movtery.zalithlauncher.game.account.wardrobe.hasVisibleHat
 import com.movtery.zalithlauncher.ui.components.pressScale
 import com.movtery.zalithlauncher.ui.components.LenisFling
 import android.widget.Toast
@@ -2101,11 +2102,13 @@ private fun getSkinAvatar(
         avatarPaint
     )
 
-    canvas.drawBitmap(
-        skin,
-        Rect(hatSrcX, faceSize, hatSrcX + faceSize, faceEndY),
-        RectF(0f, 0f, pixelSize.toFloat(), pixelSize.toFloat()),
-        avatarPaint
-    )
+    if (skin.hasVisibleHat()) {
+        canvas.drawBitmap(
+            skin,
+            Rect(hatSrcX, faceSize, hatSrcX + faceSize, faceEndY),
+            RectF(0f, 0f, pixelSize.toFloat(), pixelSize.toFloat()),
+            avatarPaint
+        )
+    }
     return avatar
 }

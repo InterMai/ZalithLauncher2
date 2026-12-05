@@ -18,6 +18,14 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download.addon.elements
 
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.window.PopupProperties
+import com.movtery.zalithlauncher.ui.components.DropdownMenu
 import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -92,8 +100,6 @@ import org.jackhuang.hmcl.addon.AddonProjectInfo
  * 搜索资源过滤器UI
  * @param enablePlatform 是否允许更改目标平台
  * @param searchPlatform 目标平台
- * @param searchName 搜索名称
- * @param searchedMcMods 搜索得到的 MCMOD 项目
  * @param searchedVersions 搜索得到的Minecraft版本号
  * @param gameVersion 游戏版本
  * @param sortField 排序方式
@@ -112,10 +118,7 @@ fun SearchFilter(
     enablePlatform: Boolean = true,
     searchPlatform: Platform,
     onPlatformChange: (Platform) -> Unit = {},
-    searchName: String,
-    onSearchNameChange: (String) -> Unit = {},
     onSearch: () -> Unit,
-    searchedMcMods: List<AddonProjectInfo>,
     searchedVersions: List<String>,
     gameVersion: String,
     onGameVersionChange: (String) -> Unit = {},
@@ -135,37 +138,6 @@ fun SearchFilter(
         contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(12.dp), flingBehavior = LenisFling
     ) {
-        item {
-            SuggestionsText(
-                value = searchName,
-                onValueChange = onSearchNameChange,
-                label = stringResource(R.string.download_addon_filter_search_name),
-                onSearch = onSearch,
-                suggestions = searchedMcMods,
-                suggestionLabel = { item ->
-                    Text(
-                        item.mainName(),
-                        style = MaterialTheme.typography.labelMedium
-                    )
-                    //英文名/次要名称
-                    if (item.subName().isNotBlank()) {
-                        Text(
-                            modifier = Modifier.alpha(0.7f),
-                            text = item.subName(),
-                            style = MaterialTheme.typography.labelSmall
-                        )
-                    }
-                },
-                onSuggestionClick = { item ->
-                    onSearchNameChange(
-                        item.subName().ifEmpty { item.abbrName() }
-                    )
-                    onSearch()
-                    onSearch()
-                }
-            )
-        }
-
         item {
             SuggestionsText(
                 value = gameVersion,
@@ -268,6 +240,111 @@ enum class FilterSelectionMode {
      * 支持选择更多项
      */
     Multiple
+}
+
+/**
+ * Search-by-name field styled like the page controller so both can share one row
+ */
+@Composable
+fun SearchNameBar(
+    value: String,
+    onValueChange: (String) -> Unit,
+    onSearch: () -> Unit,
+    suggestions: List<AddonProjectInfo>,
+    modifier: Modifier = Modifier,
+    shape: Shape = MaterialTheme.shapes.large,
+    influencedByBackground: Boolean = true,
+    color: Color = cardColor(influencedByBackground),
+    contentColor: Color = onCardColor(),
+    blur: Int = LauncherSettings.backgroundBlur.state
+) {
+    val focusManager = LocalFocusManager.current
+    val interactionSource = remember { MutableInteractionSource() }
+    val isFocused = interactionSource.collectIsFocusedAsState().value
+    val label = stringResource(R.string.download_addon_filter_search_name)
+    val search = {
+        focusManager.clearFocus(false)
+        onSearch()
+    }
+
+    Box(modifier = modifier) {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            shape = shape,
+            color = color,
+            contentColor = contentColor
+        ) {
+            Row(
+                modifier = Modifier
+                    .backgroundGlass(blur, color, influencedByBackground)
+                    .padding(start = 16.dp, end = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                BasicTextField(
+                    modifier = Modifier
+                        .weight(1f)
+                        .semantics { contentDescription = label },
+                    value = value,
+                    onValueChange = { onValueChange(it.replace("\n", "")) },
+                    textStyle = MaterialTheme.typography.labelLarge.copy(color = contentColor),
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { search() }),
+                    interactionSource = interactionSource,
+                    decorationBox = { field ->
+                        Box(contentAlignment = Alignment.CenterStart) {
+                            if (value.isEmpty()) {
+                                Text(
+                                    modifier = Modifier.alpha(0.6f),
+                                    text = label,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    maxLines = 1
+                                )
+                            }
+                            field()
+                        }
+                    }
+                )
+                IconButton(onClick = search) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_search),
+                        contentDescription = stringResource(R.string.generic_search)
+                    )
+                }
+            }
+        }
+
+        //not focusable, so typing continues while the suggestions are open
+        DropdownMenu(
+            expanded = isFocused && suggestions.isNotEmpty(),
+            onDismissRequest = { focusManager.clearFocus(false) },
+            modifier = Modifier.heightIn(max = 220.dp),
+            properties = PopupProperties(focusable = false)
+        ) {
+            suggestions.forEach { item ->
+                DropdownMenuItem(
+                    text = {
+                        Column {
+                            Text(item.mainName(), style = MaterialTheme.typography.labelMedium)
+                            //英文名/次要名称
+                            if (item.subName().isNotBlank()) {
+                                Text(
+                                    modifier = Modifier.alpha(0.7f),
+                                    text = item.subName(),
+                                    style = MaterialTheme.typography.labelSmall
+                                )
+                            }
+                        }
+                    },
+                    onClick = {
+                        onValueChange(item.subName().ifEmpty { item.abbrName() })
+                        focusManager.clearFocus(false)
+                    }
+                )
+            }
+        }
+    }
 }
 
 @Composable

@@ -121,8 +121,7 @@ fun ResultListLayout(
     classes: PlatformClasses,
     searchState: SearchAddonState,
     controllerHeight: Dp = 54.dp,
-    controllerMinScale: Float = 0.9f,
-    controllerMinAlpha: Float = 0.8f,
+    searchBar: @Composable (Modifier) -> Unit,
     onReload: () -> Unit = {},
     onPreviousPage: (pageNumber: Int) -> Unit,
     onNextPage: (pageNumber: Int, isLastPage: Boolean) -> Unit,
@@ -131,96 +130,80 @@ fun ResultListLayout(
     installedInfo: ((Platform, projectId: String) -> InstalledMod?)? = null,
     onQuickDownload: ((PlatformSearchData) -> Unit)? = null,
 ) {
-    PullToRefreshLayout(
-        modifier = modifier,
-        isRefreshing = false,
-        enabled = searchState !is SearchAddonState.Searching,
-        onRefresh = onReload
-    ) {
-        when (searchState) {
-            is SearchAddonState.Searching -> {
-                SkeletonList()
-            }
-            is SearchAddonState.Success -> {
+    Column(modifier = modifier) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(controllerHeight)
+                .padding(start = 12.dp, top = 12.dp, end = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            searchBar(
+                Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+            )
+            if (searchState is SearchAddonState.Success) {
                 val page = searchState.page
+                PageController(
+                    modifier = Modifier.fillMaxHeight(),
+                    page = page,
+                    onPreviousPage = {
+                        onPreviousPage(page.pageNumber)
+                    },
+                    onNextPage = {
+                        onNextPage(page.pageNumber, page.isLastPage)
+                    },
+                    onNavigatePage = onNavigatePage,
+                )
+            }
+        }
 
-                val listState = rememberLazyListState()
-                val maxCollapsePx = with(LocalDensity.current) { controllerHeight.toPx() }
-
-                //计算缩放比例，滑动偏移限制在0 ~ maxCollapsePx之间
-                val fraction by remember {
-                    derivedStateOf {
-                        val index = listState.firstVisibleItemIndex
-                        val offset = listState.firstVisibleItemScrollOffset.toFloat()
-
-                        when {
-                            index > 0 -> 1f
-                            else -> (offset.coerceIn(0f, maxCollapsePx) / maxCollapsePx)
-                        }
-                    }
+        PullToRefreshLayout(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+            isRefreshing = false,
+            enabled = searchState !is SearchAddonState.Searching,
+            onRefresh = onReload
+        ) {
+            when (searchState) {
+                is SearchAddonState.Searching -> {
+                    SkeletonList()
                 }
+                is SearchAddonState.Success -> {
+                    val page = searchState.page
 
-                Box(modifier = Modifier.fillMaxSize()) {
                     ResultList(
                         modifier = Modifier.fillMaxSize(),
-                        state = listState,
-                        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 60.dp, bottom = 6.dp),
+                        state = rememberLazyListState(),
+                        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
                         classes = classes,
                         data = page.data,
                         swapToDownload = swapToDownload,
                         installedInfo = installedInfo,
                         onQuickDownload = onQuickDownload,
                     )
-
-                    val targetScale = 1f - (1f - controllerMinScale) * fraction
-                    val animatedScale by animateFloatAsState(targetScale)
-                    val targetAlpha = 1f - (1f - controllerMinAlpha) * fraction
-                    val animatedAlpha by animateFloatAsState(targetAlpha)
-
-                    Row(
+                }
+                is SearchAddonState.Error -> {
+                    Box(
                         modifier = Modifier
-                            .height(controllerHeight)
-                            .align(Alignment.TopEnd)
-                            .padding(top = 12.dp, end = 6.dp)
-                            .graphicsLayer {
-                                alpha = animatedAlpha
-                                scaleX = animatedScale
-                                scaleY = animatedScale
-                                transformOrigin = TransformOrigin(1f, 0f)
-                            }
+                            .fillMaxSize()
+                            .padding(all = 12.dp)
                     ) {
-                        PageController(
-                            modifier = Modifier.padding(end = 6.dp),
-                            page = page,
-                            onPreviousPage = {
-                                onPreviousPage(page.pageNumber)
+                        ScalingLabel(
+                            modifier = Modifier.align(Alignment.Center),
+                            text = {
+                                AndroidStringText(
+                                    text = androidText(
+                                        R.string.download_addon_failed_to_get_result,
+                                        searchState.message
+                                    )
+                                )
                             },
-                            onNextPage = {
-                                onNextPage(page.pageNumber, page.isLastPage)
-                            },
-                            onNavigatePage = onNavigatePage,
+                            onClick = onReload
                         )
                     }
-                }
-            }
-            is SearchAddonState.Error -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(all = 12.dp)
-                ) {
-                    ScalingLabel(
-                        modifier = Modifier.align(Alignment.Center),
-                        text = {
-                            AndroidStringText(
-                                text = androidText(
-                                    R.string.download_addon_failed_to_get_result,
-                                    searchState.message
-                                )
-                            )
-                        },
-                        onClick = onReload
-                    )
                 }
             }
         }

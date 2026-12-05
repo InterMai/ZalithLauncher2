@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download.addon.search
 
+import com.movtery.zalithlauncher.ui.screens.content.download.addon.elements.SearchNameBar
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -301,6 +302,7 @@ fun SearchAddonScreen(
     ) { isVisible ->
         Row {
             val resultCtx = rememberAnimatedContext(isVisible = isVisible)
+            val searchedMcMods by viewModel.searchedMcMods.collectAsStateWithLifecycle()
             ResultListLayout(
                 modifier = Modifier
                     .fillMaxHeight()
@@ -308,6 +310,19 @@ fun SearchAddonScreen(
                     .animated(resultCtx),
                 classes = platformClasses,
                 searchState = viewModel.searchResult,
+                searchBar = { barModifier ->
+                    SearchNameBar(
+                        modifier = barModifier,
+                        value = viewModel.searchFilter.searchName,
+                        onValueChange = {
+                            viewModel.updateNameFilter(it)
+                        },
+                        onSearch = {
+                            viewModel.resetSearch()
+                        },
+                        suggestions = searchedMcMods
+                    )
+                },
                 onReload = {
                     viewModel.search()
                 },
@@ -362,7 +377,6 @@ fun SearchAddonScreen(
             )
 
             val filterCtx = rememberAnimatedContext(isVisible = isVisible)
-            val searchedMcMods by viewModel.searchedMcMods.collectAsStateWithLifecycle()
             val searchedVersions by viewModel.searchedVersions.collectAsStateWithLifecycle()
             SearchFilter(
                 modifier = Modifier
@@ -379,14 +393,9 @@ fun SearchAddonScreen(
                     )
                     onPlatformChange(it)
                 },
-                searchName = viewModel.searchFilter.searchName,
-                onSearchNameChange = {
-                    viewModel.updateNameFilter(it)
-                },
                 onSearch = {
                     viewModel.resetSearch()
                 },
-                searchedMcMods = searchedMcMods,
                 searchedVersions = searchedVersions,
                 gameVersion = viewModel.searchFilter.gameVersion,
                 onGameVersionChange = {
