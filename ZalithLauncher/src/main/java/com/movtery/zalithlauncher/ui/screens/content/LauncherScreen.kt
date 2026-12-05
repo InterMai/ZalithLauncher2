@@ -617,7 +617,13 @@ private fun PetModelContent(
             value = withContext(Dispatchers.IO) { SkinGallery.list() }
         }
         withContext(Dispatchers.IO) {
-            listOf("steve" to SkinModelType.STEVE, "alex" to SkinModelType.ALEX).forEach { (name, model) ->
+            //bundled with the app, so they are there without internet
+            listOf(
+                "steve" to SkinModelType.STEVE, "alex" to SkinModelType.ALEX,
+                "sunny" to SkinModelType.STEVE, "ari" to SkinModelType.STEVE,
+                "zuri" to SkinModelType.STEVE, "makena" to SkinModelType.STEVE,
+                "kai" to SkinModelType.STEVE, "efe" to SkinModelType.STEVE
+            ).forEach { (name, model) ->
                 SkinGallery.add(context.assets.open("skin/$name.png").use { it.readBytes() }, model)
             }
             SkinGallery.backup(acc)
