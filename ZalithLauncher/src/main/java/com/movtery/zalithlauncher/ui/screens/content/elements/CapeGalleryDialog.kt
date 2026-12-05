@@ -27,6 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -51,6 +52,7 @@ import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.isSuccess
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -70,12 +72,41 @@ private data class GalleryCape(
 @Serializable
 private data class GalleryCapes(val data: List<GalleryCape> = emptyList())
 
+//persistent, not the cache dir: the gallery has to survive being offline and cache cleanup
+private val galleryDir get() = File(PathManager.DIR_ACCOUNT_CAPE.parentFile, "official_capes")
+
+private fun parseCapes(text: String): List<GalleryCape> =
+    GLOBAL_JSON.decodeFromString<GalleryCapes>(text).data
+        .map { it.copy(texture = it.texture?.replaceFirst("http://", "https://")) }
+        .filter { it.texture?.startsWith("https://") == true }
+
+/** 在线获取披风列表，失败时使用上次保存的列表 */
+private suspend fun loadCapes(): List<GalleryCape> {
+    val saved = File(galleryDir, "list.json")
+    return try {
+        val text = IMAGE_LOADER_CLIENT.get(OFFICIAL_CAPES_URL).bodyAsText()
+        val capes = parseCapes(text)
+        check(capes.isNotEmpty()) { "Empty cape list" }
+        //a failed save must not hide a list that was fetched fine
+        runCatching {
+            galleryDir.mkdirs()
+            saved.writeText(text)
+        }
+        capes
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        if (!saved.exists()) throw e
+        parseCapes(saved.readText())
+    }
+}
+
 /** 下载披风贴图（仅 HTTPS），按链接缓存 */
 private suspend fun cachedCape(url: String): File = withContext(Dispatchers.IO) {
     require(url.startsWith("https://")) { "Insecure cape url: $url" }
     val name = MessageDigest.getInstance("SHA-256").digest(url.toByteArray())
         .joinToString("") { "%02x".format(it) }
-    val file = File(PathManager.DIR_IMAGE_CACHE, "cape_$name.png")
+    val file = File(galleryDir, "cape_$name.png")
     //只缓存有效的披风贴图，错误页面不落盘；已缓存的坏文件重新下载
     if (!file.exists() || capeScale(file.readBytes()) == null) {
         val response = IMAGE_LOADER_CLIENT.get(url)
@@ -83,7 +114,9 @@ private suspend fun cachedCape(url: String): File = withContext(Dispatchers.IO) 
         val bytes: ByteArray = response.body()
         require(capeScale(bytes) != null) { "Not a cape texture: $url" }
         file.parentFile?.mkdirs()
-        file.writeBytes(bytes)
+        val temp = File.createTempFile("cape", ".tmp", file.parentFile)
+        temp.writeBytes(bytes)
+        if (!temp.renameTo(file)) temp.delete()
     }
     file
 }
@@ -97,11 +130,18 @@ fun CapeGalleryDialog(
 ) {
     val capes by produceState<Result<List<GalleryCape>>?>(null) {
         value = withContext(Dispatchers.IO) {
-            runCatching {
-                val text = IMAGE_LOADER_CLIENT.get(OFFICIAL_CAPES_URL).bodyAsText()
-                GLOBAL_JSON.decodeFromString<GalleryCapes>(text).data
-                    .map { it.copy(texture = it.texture?.replaceFirst("http://", "https://")) }
-                    .filter { it.texture?.startsWith("https://") == true }
+            runCatching { loadCapes() }
+        }
+    }
+    //save every texture now, not only the cells scrolled into view, so all of them work offline
+    LaunchedEffect(capes) {
+        capes?.getOrNull()?.forEach { cape ->
+            try {
+                cachedCape(cape.texture!!)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                //retried the next time the gallery opens
             }
         }
     }
