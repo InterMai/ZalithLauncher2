@@ -18,6 +18,13 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.elements
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.fillMaxSize
 import com.movtery.zalithlauncher.ui.components.FilledTonalButton
 import com.movtery.zalithlauncher.ui.components.OutlinedButton
@@ -138,6 +145,92 @@ data class CategoryItem(
     val textRes: Int,
     val division: Boolean = false
 )
+
+/** Side menu: each [CategoryItem.division] starts a new card, rows are an icon tile plus label */
+@Composable
+fun CategorySideBar(
+    items: List<CategoryItem>,
+    isSelected: (CategoryItem) -> Boolean,
+    onSelect: (CategoryItem) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val sections = remember(items) {
+        val result = mutableListOf<MutableList<CategoryItem>>()
+        items.forEach { item ->
+            if (item.division || result.isEmpty()) result.add(mutableListOf())
+            result.last().add(item)
+        }
+        result
+    }
+    val scrollState = rememberScrollState()
+
+    Column(
+        modifier = modifier
+            .width(168.dp)
+            .fadeEdge(scrollState)
+            .verticalScroll(scrollState, flingBehavior = LenisFling)
+            .padding(vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        sections.forEach { section ->
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.large,
+                color = cardColor(false),
+                contentColor = onCardColor()
+            ) {
+                Column(
+                    modifier = Modifier.padding(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    section.forEach { item ->
+                        val selected = isSelected(item)
+                        val background by animateColorAsState(
+                            if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
+                        )
+                        val tile by animateColorAsState(
+                            if (selected) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.secondaryContainer
+                        )
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(MaterialTheme.shapes.medium)
+                                .background(background)
+                                .selectable(selected = selected, role = Role.Tab) { onSelect(item) }
+                                .heightIn(min = 48.dp)
+                                .padding(horizontal = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(36.dp)
+                                    .clip(MaterialTheme.shapes.small)
+                                    .background(tile),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                CompositionLocalProvider(
+                                    LocalContentColor provides
+                                            if (selected) MaterialTheme.colorScheme.onPrimary
+                                            else MaterialTheme.colorScheme.onSecondaryContainer
+                                ) {
+                                    item.icon()
+                                }
+                            }
+                            MarqueeText(
+                                modifier = Modifier.weight(1f),
+                                text = stringResource(item.textRes),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else onCardColor()
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
 
 /**
  * 排序方式枚举
