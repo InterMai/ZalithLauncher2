@@ -119,6 +119,9 @@ fun ZalithLauncherTheme(
 
     val context = LocalContext.current
 
+    val font = LauncherSettings.launcherFont.state
+    val typography = remember(font) { appTypography(font) }
+
     val targetColorScheme = remember(darkTheme, dynamicColor, colorTheme, customColor, customPaletteStyle) {
         when {
             dynamicColor && colorTheme == ColorThemeType.DYNAMIC && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
@@ -165,7 +168,7 @@ fun ZalithLauncherTheme(
         MaterialExpressiveTheme(
             colorScheme = currentDisplayScheme,
             motionScheme = MotionScheme.expressive(),
-            typography = AppTypography,
+            typography = typography,
         ) {
             // inside the theme so it replaces the default ripple
             CompositionLocalProvider(LocalIndication provides PressScaleIndication, content = content)

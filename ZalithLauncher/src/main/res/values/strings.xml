@@ -2264,6 +2264,8 @@
     <string name="settings_launcher_color_theme_style">Palette Style</string>
     <!-- Title of the dark mode picker in Launcher settings -->
     <string name="settings_launcher_dark_mode_title">Dark Mode</string>
+    <string name="settings_launcher_font_title">Font</string>
+    <string name="settings_launcher_font_default">System default</string>
     <!-- Title of the launcher language picker in Launcher settings -->
     <string name="settings_launcher_language">Language</string>
     <!-- Title of the fullscreen switch in Launcher settings -->
