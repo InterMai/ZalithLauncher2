@@ -41,6 +41,7 @@ import com.movtery.zalithlauncher.game.account.microsoft.MINECRAFT_SERVICES_URL
 import com.movtery.zalithlauncher.game.account.microsoftLogin
 import com.movtery.zalithlauncher.game.account.refreshMicrosoft
 import com.movtery.zalithlauncher.game.account.wardrobe.EmptyCape
+import com.movtery.zalithlauncher.game.account.wardrobe.SkinGallery
 import com.movtery.zalithlauncher.game.account.wardrobe.SkinModelType
 import com.movtery.zalithlauncher.game.account.wardrobe.SkinType
 import com.movtery.zalithlauncher.game.account.wardrobe.capeLocalRes
@@ -811,10 +812,12 @@ class AccountManageViewModel @AssistedInject constructor(
 
         TaskSystem.submitTask(Task.runTask(dispatcher = Dispatchers.IO, task = {
             if (validateSkinFile(file).isValid()) {
+                SkinGallery.backup(account)
                 account.skinModelType = model
                 account.profileId = getLocalUUIDWithSkinModel(account.username, model)
                 file.copyTo(skinFile, true)
                 FileUtils.deleteQuietly(file)
+                SkinGallery.add(skinFile.readBytes(), model)
                 AccountsManager.suspendSaveAccount(account)
                 AccountsManager.refreshWardrobe()
                 onIntent(

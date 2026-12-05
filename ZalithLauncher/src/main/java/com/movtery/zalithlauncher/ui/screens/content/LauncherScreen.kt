@@ -59,6 +59,21 @@ import com.movtery.zalithlauncher.ui.components.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import android.widget.Toast
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.BiasAbsoluteAlignment
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import com.movtery.zalithlauncher.game.account.isLocalAccount
+import com.movtery.zalithlauncher.game.account.wardrobe.GallerySkin
+import com.movtery.zalithlauncher.game.account.wardrobe.SkinGallery
+import com.movtery.zalithlauncher.game.account.wardrobe.SkinModelType
+import com.movtery.zalithlauncher.ui.screens.content.elements.SkinFrontPreview
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+import kotlin.math.abs
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -589,10 +604,75 @@ private fun PetModelContent(
         }
     }
 
+    //skin gallery, offline accounts only: the others keep their skin on a server
+    val context = LocalContext.current
+    val galleryAccount = account?.takeIf { it.isLocalAccount() }
+    val gallery by produceState(emptyList<GallerySkin>(), galleryAccount?.uniqueUUID, refreshWardrobe) {
+        val acc = galleryAccount
+        if (acc == null) {
+            value = emptyList()
+            return@produceState
+        }
+        suspend fun reload() {
+            value = withContext(Dispatchers.IO) { SkinGallery.list() }
+        }
+        withContext(Dispatchers.IO) {
+            listOf("steve" to SkinModelType.STEVE, "alex" to SkinModelType.ALEX).forEach { (name, model) ->
+                SkinGallery.add(context.assets.open("skin/$name.png").use { it.readBytes() }, model)
+            }
+            SkinGallery.backup(acc)
+        }
+        reload()
+        var added = false
+        SkinGallery.fetchTemplates { added = true }
+        if (added) reload()
+    }
+    //an account without a skin file is drawn as Steve
+    val selected = gallery.indexOfFirst {
+        if (skinBytes == null) it.model == SkinModelType.STEVE else it.bytes.contentEquals(skinBytes) &&
+                (account?.skinModelType == SkinModelType.NONE || it.model == account?.skinModelType)
+    }.coerceAtLeast(0)
+    val swipeable = gallery.size > 1
+    fun neighbor(step: Int) = gallery[Math.floorMod(selected + step, gallery.size)]
+    val scope = rememberCoroutineScope()
+    var applying by remember { mutableStateOf(false) }
+    val onSwipe by rememberUpdatedState { step: Int ->
+        val acc = galleryAccount
+        if (acc != null && swipeable && !applying) {
+            applying = true
+            val next = neighbor(step)
+            scope.launch {
+                try {
+                    SkinGallery.apply(acc, next)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Toast.makeText(context, e.message, Toast.LENGTH_SHORT).show()
+                } finally {
+                    applying = false
+                }
+            }
+        }
+    }
+
     var showAnimMenu by remember { mutableStateOf(false) }
     var playRequest by remember { mutableStateOf<PetPlayRequest?>(null) }
 
-    Box(modifier = modifier) {
+    Box(
+        modifier = modifier.pointerInput(Unit) {
+            var dragged = 0f
+            detectHorizontalDragGestures(
+                onDragStart = { dragged = 0f },
+                onDragEnd = {
+                    //swipe left brings the right-hand skin to the middle
+                    if (abs(dragged) > 56.dp.toPx()) onSwipe(if (dragged < 0) 1 else -1)
+                }
+            ) { change, amount ->
+                change.consume()
+                dragged += amount
+            }
+        }
+    ) {
         //soft round contact shadow under the feet so the model sits on the card instead of floating
         Canvas(modifier = Modifier.fillMaxSize()) {
             val w = size.width * 0.34f
@@ -612,6 +692,21 @@ private fun PetModelContent(
                 )
             }
         }
+        if (swipeable) {
+            //physical left/right, matching the swipe direction in RTL layouts too
+            listOf(-1 to -0.75f, 1 to 0.75f).forEach { (step, bias) ->
+                val skin = neighbor(step)
+                SkinFrontPreview(
+                    skin = skin.bytes,
+                    model = skin.model,
+                    modifier = Modifier
+                        .align(BiasAbsoluteAlignment(bias, 0.2f))
+                        .fillMaxHeight(0.5f)
+                        .fillMaxWidth(0.18f)
+                        .alpha(0.35f)
+                )
+            }
+        }
         PetModelView(
             modifier = Modifier.fillMaxSize(),
             skin = skinBytes,
@@ -621,7 +716,8 @@ private fun PetModelContent(
             lightAzimuth = lightAzimuth,
             animation = PetAnimation.Idle,
             tapReaction = PetTapReaction.Interact,
-            dragYaw = true,
+            //horizontal drag picks a skin when there is a gallery, otherwise it rotates the model
+            dragYaw = !swipeable,
             playRequest = playRequest,
             onLongPress = { showAnimMenu = true }
         )
