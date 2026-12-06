@@ -209,7 +209,9 @@ fun LauncherScreen(
             ) {
                 IconRail(
                     items = settingsCategoryItems,
+                    selected = null,
                     homeLabel = stringResource(R.string.home_rail_home),
+                    onHome = {},
                     onSelect = { item ->
                         backStackViewModel.mainScreen.removeAndNavigateTo(
                             removes = backStackViewModel.clearBeforeNavKeys,

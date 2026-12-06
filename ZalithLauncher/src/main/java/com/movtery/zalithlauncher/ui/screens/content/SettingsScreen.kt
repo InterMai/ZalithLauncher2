@@ -18,7 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
-import com.movtery.zalithlauncher.ui.screens.content.elements.CategorySideBar
+import com.movtery.zalithlauncher.ui.screens.content.elements.IconRail
 import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -92,7 +92,8 @@ fun SettingsScreen(
                 settingsScreenKey = backStackViewModel.settingsScreen.currentKey,
                 navigateTo = { settingKey ->
                     key.backStack.navigateOnce(settingKey)
-                }
+                },
+                toHome = { backStackViewModel.mainScreen.clearWith(NormalNavKey.LauncherMain) }
             )
             NavigationUI(
                 key = key,
@@ -129,13 +130,16 @@ private fun TabMenu(
     modifier: Modifier = Modifier,
     isVisible: Boolean,
     settingsScreenKey: TitledNavKey?,
-    navigateTo: (TitledNavKey) -> Unit
+    navigateTo: (TitledNavKey) -> Unit,
+    toHome: () -> Unit
 ) {
     val ctx = rememberAnimatedContext(isVisible = isVisible)
 
-    CategorySideBar(
+    IconRail(
         items = settingItems,
-        isSelected = { settingsScreenKey == it.key },
+        selected = settingsScreenKey,
+        homeLabel = stringResource(R.string.home_rail_home),
+        onHome = toHome,
         onSelect = { navigateTo(it.key) },
         modifier = modifier
             .padding(start = 8.dp)
