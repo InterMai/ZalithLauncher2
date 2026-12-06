@@ -92,6 +92,7 @@ import com.movtery.zalithlauncher.upgrade.UpgradePrefs
 import com.movtery.zalithlauncher.utils.compareLangTag
 import com.movtery.zalithlauncher.utils.copyText
 import com.movtery.zalithlauncher.utils.festival.getTodayFestivals
+import com.movtery.zalithlauncher.ui.components.LocalFileRevisions
 import com.movtery.zalithlauncher.utils.file.shareFile
 import com.movtery.zalithlauncher.utils.isChinese
 import com.movtery.zalithlauncher.utils.logging.Logger
@@ -820,6 +821,7 @@ class MainActivity : BaseAppCompatActivity() {
         super.onResume()
         requestMaxRefreshRate()
         ControlManager.checkDefaultAndRefresh(this@MainActivity)
+        LocalFileRevisions.revalidateAll()
     }
 
     @SuppressLint("RestrictedApi")
