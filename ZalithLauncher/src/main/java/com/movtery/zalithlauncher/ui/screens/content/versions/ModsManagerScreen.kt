@@ -161,6 +161,8 @@ import com.movtery.zalithlauncher.viewmodel.sendKeepScreen
 import com.movtery.zalithlauncher.viewmodel.sendToast
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.async
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
@@ -393,9 +395,9 @@ private class ModsManageViewModel(
             checkingUpdates = true
             try {
                 val gate = Semaphore(5)
-                kotlinx.coroutines.coroutineScope {
+                coroutineScope {
                     allMods.filter { it.localMod.checkRemote }.map { mod ->
-                        kotlinx.coroutines.async(Dispatchers.IO) {
+                        async(Dispatchers.IO) {
                             gate.acquire()
                             try {
                                 mod.load(true)
