@@ -127,6 +127,9 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.apache.commons.io.FileUtils
+import com.movtery.zalithlauncher.ui.screens.content.versions.elements.ContentUpdateChecker
+import com.movtery.zalithlauncher.ui.screens.content.versions.elements.UpdateCheckButton
+import com.movtery.zalithlauncher.ui.screens.content.versions.elements.UpdateAvailableIcon
 import java.io.File
 
 private class ShadersManageViewModel(
@@ -141,6 +144,8 @@ private class ShadersManageViewModel(
 
     var shadersState by mutableStateOf<LoadingState>(LoadingState.None)
         private set
+
+    val updateChecker = ContentUpdateChecker()
 
     /**
      * 已选择的文件
@@ -303,6 +308,7 @@ fun ShadersManagerScreen(
         Triple(NormalNavKey.Versions.ShadersManager, versionsScreenKey, false),
     ) { isVisible ->
         val viewModel = rememberShadersManageViewModel(shadersDir, version)
+        val checkScope = rememberCoroutineScope()
 
         LaunchedEffect(Unit) {
             viewModel.checkCountAndRefresh()
@@ -380,6 +386,12 @@ fun ShadersManagerScreen(
                     onClearFilesSelected = { viewModel.clearSelected() },
                     swapToDownload = swapToDownload,
                     refresh = { viewModel.refresh() },
+                    updateChecker = viewModel.updateChecker,
+                    onCheckUpdates = {
+                        version.getVersionInfo()?.minecraftVersion?.let { mc ->
+                            viewModel.updateChecker.check(checkScope, viewModel.allShaders.map { it.file }, mc)
+                        }
+                    },
                     submitError = submitError,
                     enabled = viewModel.shadersState is LoadingState.None,
                 )
@@ -402,6 +414,7 @@ fun ShadersManagerScreen(
                                 scrollState = listState,
                                 shadersList = viewModel.filteredShaders,
                                 selectedPacks = viewModel.selectedPacks,
+                                updateChecker = viewModel.updateChecker,
                                 removeFromSelected = { viewModel.selectedPacks.remove(it) },
                                 addToSelected = { viewModel.selectedPacks.add(it) },
                                 updateOperation = { shaderOperation = it }
@@ -582,6 +595,8 @@ private fun ShadersActionsHeader(
                         enabled = enabled,
                     )
 
+                    UpdateCheckButton(updateChecker, enabled, onCheckUpdates)
+
                     IconButton(
                         onClick = refresh,
                         enabled = enabled,
@@ -603,6 +618,7 @@ private fun ShadersList(
     scrollState: LazyListState,
     shadersList: List<ShaderPackInfo>?,
     selectedPacks: List<ShaderPackInfo>,
+    updateChecker: ContentUpdateChecker,
     removeFromSelected: (ShaderPackInfo) -> Unit,
     addToSelected: (ShaderPackInfo) -> Unit,
     updateOperation: (ShaderOperation) -> Unit
@@ -624,6 +640,7 @@ private fun ShadersList(
                             .padding(vertical = 6.dp),
                         shaderPackInfo = info,
                         selected = selectedPacks.contains(info),
+                        hasUpdate = updateChecker.hasUpdate(info.file),
                         onClick = {
                             if (selectedPacks.contains(info)) {
                                 removeFromSelected(info)
@@ -661,6 +678,7 @@ private fun ShaderPackItem(
     modifier: Modifier = Modifier,
     shaderPackInfo: ShaderPackInfo,
     selected: Boolean,
+    hasUpdate: Boolean = false,
     onClick: () -> Unit = {},
     updateOperation: (ShaderOperation) -> Unit,
     itemColor: Color = itemColor(),
@@ -688,8 +706,9 @@ private fun ShaderPackItem(
             ),
         onClick = onClick,
         shape = shape,
-        color = itemColor,
-        contentColor = itemContentColor,
+        //a pack with a newer version gets a tinted card
+        color = if (hasUpdate) MaterialTheme.colorScheme.tertiaryContainer else itemColor,
+        contentColor = if (hasUpdate) MaterialTheme.colorScheme.onTertiaryContainer else itemContentColor,
     ) {
         Row(
             modifier = Modifier.padding(all = 8.dp),
@@ -701,10 +720,14 @@ private fun ShaderPackItem(
                     .weight(1f),
             ) {
                 //文件名称
-                MarqueeText(
-                    text = shaderPackInfo.file.name,
-                    style = MaterialTheme.typography.titleSmall,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    MarqueeText(
+                        modifier = Modifier.weight(1f, fill = false),
+                        text = shaderPackInfo.file.name,
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    if (hasUpdate) UpdateAvailableIcon()
+                }
                 //文件大小
                 Text(
                     modifier = Modifier.alpha(0.7f),

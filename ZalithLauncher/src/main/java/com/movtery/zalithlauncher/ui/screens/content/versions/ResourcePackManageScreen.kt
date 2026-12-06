@@ -135,6 +135,9 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.apache.commons.io.FileUtils
+import com.movtery.zalithlauncher.ui.screens.content.versions.elements.ContentUpdateChecker
+import com.movtery.zalithlauncher.ui.screens.content.versions.elements.UpdateCheckButton
+import com.movtery.zalithlauncher.ui.screens.content.versions.elements.UpdateAvailableIcon
 import java.io.File
 
 private class ResourcePackManageViewModel(
@@ -150,6 +153,8 @@ private class ResourcePackManageViewModel(
 
     var packState by mutableStateOf<LoadingState>(LoadingState.None)
         private set
+
+    val updateChecker = ContentUpdateChecker()
 
     /**
      * 已选择的文件
@@ -305,6 +310,7 @@ fun ResourcePackManageScreen(
         Triple(NormalNavKey.Versions.ResourcePackManager, versionsScreenKey, false)
     ) { isVisible ->
         val viewModel = rememberResourcePackManageViewModel(resourcePackDir, version)
+        val checkScope = rememberCoroutineScope()
 
         LaunchedEffect(Unit) {
             viewModel.checkCountAndRefresh()
@@ -386,6 +392,12 @@ fun ResourcePackManageScreen(
                     onRefresh = {
                         viewModel.refresh()
                     },
+                    updateChecker = viewModel.updateChecker,
+                    onCheckUpdates = {
+                        version.getVersionInfo()?.minecraftVersion?.let { mc ->
+                            viewModel.updateChecker.check(checkScope, viewModel.allPacks.map { it.file }, mc)
+                        }
+                    },
                     submitError = submitError,
                     enabled = viewModel.packState is LoadingState.None,
                 )
@@ -408,6 +420,7 @@ fun ResourcePackManageScreen(
                                 scrollState = listState,
                                 packList = viewModel.filteredPacks,
                                 selectedPacks = viewModel.selectedPacks,
+                                updateChecker = viewModel.updateChecker,
                                 removeFromSelected = { viewModel.selectedPacks.remove(it) },
                                 addToSelected = { viewModel.selectedPacks.add(it) },
                                 updateOperation = { resourcePackOperation = it }
@@ -445,6 +458,8 @@ private fun ResourcePackHeader(
     onClearFilesSelected: () -> Unit,
     swapToDownload: () -> Unit,
     onRefresh: () -> Unit,
+    updateChecker: ContentUpdateChecker,
+    onCheckUpdates: () -> Unit,
     submitError: (ErrorViewModel.ThrowableMessage) -> Unit,
     inputFieldColor: Color = itemColor(),
     inputFieldContentColor: Color = onItemColor(),
@@ -601,6 +616,8 @@ private fun ResourcePackHeader(
                         enabled = enabled,
                     )
 
+                    UpdateCheckButton(updateChecker, enabled, onCheckUpdates)
+
                     IconButton(
                         onClick = onRefresh,
                         enabled = enabled,
@@ -622,6 +639,7 @@ private fun ResourcePackList(
     scrollState: LazyListState,
     packList: List<ResourcePackInfo>?,
     selectedPacks: List<ResourcePackInfo>,
+    updateChecker: ContentUpdateChecker,
     removeFromSelected: (ResourcePackInfo) -> Unit,
     addToSelected: (ResourcePackInfo) -> Unit,
     updateOperation: (ResourcePackOperation) -> Unit
@@ -643,6 +661,7 @@ private fun ResourcePackList(
                             .padding(vertical = 6.dp),
                         resourcePackInfo = pack,
                         selected = selectedPacks.contains(pack),
+                        hasUpdate = updateChecker.hasUpdate(pack.file),
                         onClick = {
                             if (selectedPacks.contains(pack)) {
                                 removeFromSelected(pack)
@@ -681,6 +700,7 @@ private fun ResourcePackItemLayout(
     modifier: Modifier = Modifier,
     resourcePackInfo: ResourcePackInfo,
     selected: Boolean,
+    hasUpdate: Boolean = false,
     onClick: () -> Unit = {},
     itemColor: Color = itemColor(),
     itemContentColor: Color = onItemColor(),
@@ -708,8 +728,9 @@ private fun ResourcePackItemLayout(
             ),
         onClick = onClick,
         shape = shape,
-        color = itemColor,
-        contentColor = itemContentColor,
+        //a pack with a newer version gets a tinted card
+        color = if (hasUpdate) MaterialTheme.colorScheme.tertiaryContainer else itemColor,
+        contentColor = if (hasUpdate) MaterialTheme.colorScheme.onTertiaryContainer else itemContentColor,
     ) {
         Row(
             modifier = Modifier.padding(all = 8.dp),
@@ -727,12 +748,17 @@ private fun ResourcePackItemLayout(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.Center
             ) {
-                MinecraftColorTextNormal(
-                    modifier = Modifier.marquee(),
-                    inputText = resourcePackInfo.displayName,
-                    style = MaterialTheme.typography.titleSmall,
-                    maxLines = 1
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    MinecraftColorTextNormal(
+                        modifier = Modifier
+                            .weight(1f, fill = false)
+                            .marquee(),
+                        inputText = resourcePackInfo.displayName,
+                        style = MaterialTheme.typography.titleSmall,
+                        maxLines = 1
+                    )
+                    if (hasUpdate) UpdateAvailableIcon()
+                }
                 resourcePackInfo.description?.let { description ->
                     MinecraftColorTextNormal(
                         inputText = description,
