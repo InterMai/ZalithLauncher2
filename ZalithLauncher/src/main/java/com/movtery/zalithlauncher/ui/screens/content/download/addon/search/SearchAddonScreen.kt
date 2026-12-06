@@ -124,8 +124,10 @@ private class SearchScreenViewModel(
      */
     fun updateVersionFilter(version: String) {
         searchFilter = searchFilter.copy(gameVersion = version)
-        refreshVerSuggestions(version)
     }
+
+    /** 仅刷新下拉列表中的版本建议，不改变当前过滤的版本 */
+    fun updateVersionQuery(query: String) = refreshVerSuggestions(query)
 
     private fun refreshVerSuggestions(
         version: String
@@ -397,6 +399,7 @@ fun SearchAddonScreen(
                 },
                 searchedVersions = searchedVersions,
                 gameVersion = viewModel.searchFilter.gameVersion,
+                onVersionQueryChange = viewModel::updateVersionQuery,
                 onGameVersionChange = {
                     viewModel.updateVersionFilter(it)
                 },

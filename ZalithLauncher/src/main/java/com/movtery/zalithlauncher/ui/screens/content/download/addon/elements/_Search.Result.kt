@@ -144,11 +144,16 @@ fun ResultListLayout(
                     .weight(1f)
                     .fillMaxHeight()
             )
-            if (searchState is SearchAddonState.Success) {
-                val page = searchState.page
+            //keep the page controller (disabled) while searching so the search bar never stretches
+            var lastPage by remember { mutableStateOf<AddonPage?>(null) }
+            if (searchState is SearchAddonState.Success) lastPage = searchState.page
+            val page = lastPage
+            if (page != null) {
+                val idle = searchState is SearchAddonState.Success
                 PageController(
                     modifier = Modifier.fillMaxHeight(),
                     page = page,
+                    enabled = idle,
                     onPreviousPage = {
                         onPreviousPage(page.pageNumber)
                     },
@@ -220,6 +225,7 @@ private fun PageController(
     color: Color = cardColor(influencedByBackground),
     contentColor: Color = onCardColor(),
     blur: Int = LauncherSettings.backgroundBlur.state,
+    enabled: Boolean = true,
     onPreviousPage: () -> Unit,
     onNextPage: () -> Unit,
     onNavigatePage: (Int) -> Unit
@@ -304,7 +310,7 @@ private fun PageController(
         ) {
             Row(
                 modifier = Modifier
-                    .clickable(enabled = !editPageNumber && page.totalPage > 0) {
+                    .clickable(enabled = enabled && !editPageNumber && page.totalPage > 0) {
                         editPageNumber = true
                     },
                 verticalAlignment = Alignment.CenterVertically
@@ -314,14 +320,25 @@ private fun PageController(
                 )
 
                 Text(
-                    modifier = Modifier.padding(end = 16.dp),
                     text = "/ ${page.totalPage}",
                     style = MaterialTheme.typography.labelLarge
                 )
+                //hint: the counter is tappable and jumps to a typed page
+                if (!editPageNumber && page.totalPage > 0) {
+                    Icon(
+                        modifier = Modifier
+                            .padding(start = 6.dp)
+                            .size(14.dp)
+                            .alpha(0.6f),
+                        painter = painterResource(R.drawable.ic_touch_app_outlined),
+                        contentDescription = stringResource(R.string.download_addon_result_page_jump_hint)
+                    )
+                }
+                Spacer(Modifier.width(16.dp))
             }
 
             IconButton(
-                enabled = page.pageNumber > 1, //不是第一页
+                enabled = enabled && page.pageNumber > 1, //不是第一页
                 onClick = {
                     onPreviousPage()
                     editPageNumber = false
@@ -334,7 +351,7 @@ private fun PageController(
             }
 
             IconButton(
-                enabled = !page.isLastPage, //不是最后一页
+                enabled = enabled && !page.isLastPage, //不是最后一页
                 onClick = {
                     onNextPage()
                     editPageNumber = false
@@ -628,15 +645,19 @@ fun ProjectTitleHead(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        //标题栏
-        MarqueeText(
-            modifier = Modifier.weight(1f, fill = false),
-            text = title,
-            style = MaterialTheme.typography.titleSmall,
-        )
-        //installed check sits right next to the name, e.g. "Sodium ✓"
-        if (installed) InstalledModBadge(size = 18.dp)
-        Spacer(Modifier.weight(1f))
+        //标题栏 (+ installed check right next to the name, e.g. "Sodium ✓")
+        Row(
+            modifier = Modifier.weight(1f),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            MarqueeText(
+                modifier = Modifier.weight(1f, fill = false),
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+            )
+            if (installed) InstalledModBadge(size = 18.dp)
+        }
         //资源的类别
         if (classes != null) {
             ClassesIdentifier(classes = classes)

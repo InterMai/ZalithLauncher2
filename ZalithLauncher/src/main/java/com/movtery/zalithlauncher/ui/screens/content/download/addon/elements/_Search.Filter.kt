@@ -84,6 +84,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.movtery.layer_controller.utils.animateShapeAsState
 import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.ui.components.SmallOutlinedEditField
+import androidx.compose.runtime.LaunchedEffect
 import com.movtery.zalithlauncher.game.versioninfo.MinecraftVersion
 import com.movtery.zalithlauncher.game.versioninfo.MinecraftVersions
 import com.movtery.zalithlauncher.game.download.addon.platform.Platform
@@ -125,6 +127,7 @@ fun SearchFilter(
     searchedVersions: List<String>,
     gameVersion: String,
     onGameVersionChange: (String) -> Unit = {},
+    onVersionQueryChange: (String) -> Unit = {},
     sortField: PlatformSortField,
     onSortFieldChange: (PlatformSortField) -> Unit = {},
     allCategories: List<PlatformFilterCode>,
@@ -142,36 +145,58 @@ fun SearchFilter(
         verticalArrangement = Arrangement.spacedBy(12.dp), flingBehavior = LenisFling
     ) {
         item {
-            SuggestionsText(
-                value = gameVersion,
-                onValueChange = onGameVersionChange,
-                label = stringResource(R.string.download_addon_filter_game_version),
-                onSearch = onSearch,
-                suggestions = searchedVersions,
-                suggestionLabel = { item ->
-                    Text(
-                        text = item,
-                        style = MaterialTheme.typography.labelMedium
-                    )
-                    val type = MinecraftVersions.allVersions.value
-                        .firstOrNull { it.version.id == item }?.type ?: MinecraftVersion.Type.Release
-                    val typeRes = when (type) {
-                        MinecraftVersion.Type.Release -> R.string.download_game_type_release
-                        MinecraftVersion.Type.Snapshot -> R.string.download_game_type_snapshot
-                        MinecraftVersion.Type.OldBeta -> R.string.download_game_type_old_beta
-                        MinecraftVersion.Type.OldAlpha -> R.string.download_game_type_old_alpha
-                        MinecraftVersion.Type.AprilFools -> R.string.download_game_type_april_fools
-                        MinecraftVersion.Type.Unknown -> R.string.download_game_type_old
-                    }
-                    Text(
-                        modifier = Modifier.alpha(0.6f),
-                        text = stringResource(typeRes),
-                        style = MaterialTheme.typography.labelSmall
-                    )
-                },
-                onSuggestionClick = { item ->
-                    onGameVersionChange(item)
+            //same card + dropdown as Target Platform; the field inside the list filters versions
+            var query by remember { mutableStateOf("") }
+            LaunchedEffect(Unit) { onVersionQueryChange("") }
+            FilterListLayout(
+                modifier = Modifier.fillMaxWidth(),
+                items = searchedVersions,
+                selectionMode = FilterSelectionMode.Single,
+                selectedItems = listOfNotNull(gameVersion.takeIf { it.isNotEmpty() }),
+                onSelectionChange = { new ->
+                    onGameVersionChange(new.firstOrNull() ?: "")
                     onSearch()
+                },
+                getItemLabel = { it },
+                itemLayout = { item ->
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(text = item, style = MaterialTheme.typography.labelMedium)
+                        val type = MinecraftVersions.allVersions.value
+                            .firstOrNull { it.version.id == item }?.type ?: MinecraftVersion.Type.Release
+                        val typeRes = when (type) {
+                            MinecraftVersion.Type.Release -> R.string.download_game_type_release
+                            MinecraftVersion.Type.Snapshot -> R.string.download_game_type_snapshot
+                            MinecraftVersion.Type.OldBeta -> R.string.download_game_type_old_beta
+                            MinecraftVersion.Type.OldAlpha -> R.string.download_game_type_old_alpha
+                            MinecraftVersion.Type.AprilFools -> R.string.download_game_type_april_fools
+                            MinecraftVersion.Type.Unknown -> R.string.download_game_type_old
+                        }
+                        Text(
+                            modifier = Modifier.alpha(0.6f),
+                            text = stringResource(typeRes),
+                            style = MaterialTheme.typography.labelSmall
+                        )
+                    }
+                },
+                title = stringResource(R.string.download_addon_filter_game_version),
+                maxListHeight = 260.dp,
+                header = {
+                    SmallOutlinedEditField(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                        value = query,
+                        onValueChange = {
+                            query = it
+                            onVersionQueryChange(it)
+                        },
+                        shape = MaterialTheme.shapes.medium,
+                        placeholder = { Text(stringResource(R.string.generic_search)) },
+                        singleLine = true
+                    )
                 }
             )
         }
@@ -365,97 +390,6 @@ fun SearchNameBar(
     }
 }
 
-@Composable
-private fun <E> SuggestionsText(
-    value: String,
-    onValueChange: (String) -> Unit,
-    label: String,
-    onSearch: () -> Unit,
-    suggestions: List<E>,
-    suggestionLabel: @Composable FlowRowScope.(E) -> Unit,
-    onSuggestionClick: (E) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val focusManager = LocalFocusManager.current
-    val interactionSource = remember { MutableInteractionSource() }
-    val isFocused = interactionSource.collectIsFocusedAsState().value
-    val showSuggestions = isFocused && suggestions.isNotEmpty()
-    Column {
-        val fieldShape by animateShapeAsState(
-            if (showSuggestions) RoundedCornerShape(
-                topStart = 16.0.dp, topEnd = 16.0.dp,
-                bottomStart = 0.dp, bottomEnd = 0.dp
-            )
-            else RoundedCornerShape(16.0.dp)
-        )
-        OwnOutlinedTextField(
-            modifier = modifier.fillMaxWidth(),
-            value = value,
-            onValueChange = onValueChange,
-            shape = fieldShape,
-            label = {
-                Text(text = label)
-            },
-            trailingIcon = {
-                IconButton(
-                    onClick = onSearch
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_search),
-                        contentDescription = stringResource(R.string.generic_search)
-                    )
-                }
-            },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(
-                imeAction = ImeAction.Search
-            ),
-            keyboardActions = KeyboardActions(
-                onSearch = {
-                    onSearch()
-                }
-            ),
-            interactionSource = interactionSource
-        )
-
-        AnimatedVisibility(visible = showSuggestions) {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                shape = RoundedCornerShape(
-                    topStart = 0.dp, topEnd = 0.dp,
-                    bottomStart = 16.0.dp, bottomEnd = 16.0.dp,
-                ),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
-            ) {
-                //lazy: the full version list is hundreds of rows
-                LazyColumn(
-                    modifier = Modifier.heightIn(max = 260.dp),
-                    flingBehavior = LenisFling
-                ) {
-                    items(suggestions) { item ->
-                        DropdownMenuItem(
-                            text = {
-                                FlowRow(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                    verticalArrangement = Arrangement.Center
-                                ) {
-                                    suggestionLabel(item)
-                                }
-                            },
-                            onClick = {
-                                onSuggestionClick(item)
-                                focusManager.clearFocus(false)
-                            }
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
 /**
  * 基础过滤器UI，已经配置好合适的颜色和形状
  */
@@ -520,7 +454,8 @@ fun <E> FilterListLayout(
         )
     },
     cancelable: Boolean = true,
-    maxListHeight: Dp = 200.dp
+    maxListHeight: Dp = 200.dp,
+    header: (@Composable () -> Unit)? = null
 ) {
     var expanded by remember { mutableStateOf(false) }
 
@@ -555,6 +490,8 @@ fun <E> FilterListLayout(
                 enter = expandVertically(animationSpec = getAnimateTween()),
                 exit = shrinkVertically(animationSpec = getAnimateTween()) + fadeOut()
             ) {
+                Column {
+                header?.invoke()
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -584,6 +521,7 @@ fun <E> FilterListLayout(
                             }
                         )
                     }
+                }
                 }
             }
         }

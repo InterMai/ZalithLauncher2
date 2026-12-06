@@ -461,6 +461,7 @@
     <!-- Accessibility label of the previous page button in the download search results -->
     <string name="download_addon_result_previous_page">Previous Page</string>
     <!-- Accessibility label of the next page button in the download search results -->
+    <string name="download_addon_result_page_jump_hint">Tap to jump to a page</string>
     <string name="download_addon_result_next_page">Next Page</string>
     <!-- Error text in the search results, tappable to retry; %s is the error detail -->
     <string name="download_addon_failed_to_get_result">Failed to get search results: %s. Tap to retry.</string>
