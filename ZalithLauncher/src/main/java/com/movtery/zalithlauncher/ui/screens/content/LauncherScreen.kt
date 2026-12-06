@@ -67,6 +67,7 @@ import com.movtery.zalithlauncher.ui.components.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import android.widget.Toast
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.runtime.rememberCoroutineScope
@@ -200,19 +201,35 @@ fun LauncherScreen(
 
         Row(modifier = Modifier.fillMaxSize()) {
             //every settings tab one tap away; opens Settings on that tab
-            CategorySideBar(
-                items = settingsCategoryItems,
-                isSelected = { false },
-                onSelect = { item ->
-                    backStackViewModel.mainScreen.removeAndNavigateTo(
-                        removes = backStackViewModel.clearBeforeNavKeys,
-                        screenKey = backStackViewModel.settingsScreen
-                    )
-                    backStackViewModel.settingsScreen.backStack.navigateOnce(item.key)
-                },
+            Column(
                 modifier = Modifier
+                    .fillMaxHeight()
                     .padding(start = 8.dp)
                     .animated(rememberAnimatedContext(isVisible = isVisible), from = AnimatedDirection.Left)
+            ) {
+                Text(
+                    modifier = Modifier.padding(start = 12.dp, top = 12.dp),
+                    text = "Zalith Launcher",
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1
+                )
+                CategorySideBar(
+                    items = settingsCategoryItems,
+                    isSelected = { false },
+                    onSelect = { item ->
+                        backStackViewModel.mainScreen.removeAndNavigateTo(
+                            removes = backStackViewModel.clearBeforeNavKeys,
+                            screenKey = backStackViewModel.settingsScreen
+                        )
+                        backStackViewModel.settingsScreen.backStack.navigateOnce(item.key)
+                    },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            VerticalDivider(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .padding(start = 8.dp, top = 8.dp, bottom = 8.dp)
             )
             BoxWithConstraints(
                 modifier = Modifier
