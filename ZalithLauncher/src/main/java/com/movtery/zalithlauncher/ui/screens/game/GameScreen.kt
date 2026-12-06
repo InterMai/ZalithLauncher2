@@ -73,6 +73,10 @@ import com.movtery.layer_controller.layout.EmptyControlLayout
 import com.movtery.layer_controller.layout.loadLayoutFromFile
 import com.movtery.layer_controller.observable.ObservableControlLayout
 import com.movtery.zalithlauncher.R
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.movtery.zalithlauncher.ui.components.ShimmerBox
 import com.movtery.zalithlauncher.bridge.CURSOR_DISABLED
 import com.movtery.zalithlauncher.bridge.ZLBridgeStates
 import com.movtery.zalithlauncher.bridge.ZLNativeInvoker
@@ -956,6 +960,14 @@ private fun GameInfoBox(
                         Text(
                             text = stringResource(R.string.game_loading),
                             style = MaterialTheme.typography.bodyLarge
+                        )
+                        ShimmerBox(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp)
+                                .height(6.dp),
+                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
+                            shape = RoundedCornerShape(3.dp)
                         )
                         Text(
                             text = stringResource(R.string.game_loading_version_name, versionName),

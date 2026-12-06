@@ -86,6 +86,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.ui.components.ShimmerBox
 import com.movtery.zalithlauncher.context.copyLocalFile
 import com.movtery.zalithlauncher.context.getFileName
 import com.movtery.zalithlauncher.contract.extensionToMimeType
@@ -576,6 +577,8 @@ private fun TaskFlowListColumn(
             style = MaterialTheme.typography.titleMedium
         )
 
+        OverallTaskProgress(tasks = tasks)
+
         val scrollState = rememberLazyListState()
         LazyColumn(
             modifier = Modifier
@@ -594,6 +597,50 @@ private fun TaskFlowListColumn(
                 )
             }
         }
+    }
+}
+
+/** Whole-flow progress with a percent: finished tasks count 100%, the running one counts its own progress */
+@Composable
+private fun OverallTaskProgress(tasks: List<TitledTask>) {
+    if (tasks.isEmpty()) return
+    var sum = 0f
+    tasks.forEach { titled ->
+        val stage by titled.task.stage.collectAsStateWithLifecycle()
+        val progress by titled.task.progress.collectAsStateWithLifecycle()
+        sum += when (stage) {
+            TaskStage.COMPLETED -> 1f
+            TaskStage.RUNNING -> progress.coerceIn(0f, 1f)
+            TaskStage.PREPARING -> 0f
+        }
+    }
+    val target = sum / tasks.size
+    val animated by animateFloatAsState(target, label = "overallTaskProgress")
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                modifier = Modifier.weight(1f),
+                text = stringResource(R.string.task_overall_progress),
+                style = MaterialTheme.typography.labelMedium
+            )
+            Text(
+                text = "${(animated * 100).toInt()}%",
+                style = MaterialTheme.typography.labelLarge
+            )
+        }
+        LinearProgressIndicator(
+            progress = { animated },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(10.dp)
+                .clip(RoundedCornerShape(5.dp))
+        )
     }
 }
 
@@ -654,8 +701,13 @@ private fun InstallingTaskItem(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        LinearProgressIndicator(
-                            modifier = Modifier.weight(1f)
+                        //unknown amount of work: shimmering skeleton bar instead of a spinner
+                        ShimmerBox(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(8.dp),
+                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
+                            shape = RoundedCornerShape(4.dp)
                         )
                         RateBytesPerSecText()
                     }
@@ -671,6 +723,8 @@ private fun InstallingTaskItem(
                             progress = { taskProgress },
                             modifier = Modifier
                                 .weight(1f)
+                                .height(8.dp)
+                                .clip(RoundedCornerShape(4.dp))
                                 .align(Alignment.CenterVertically)
                         )
                         RateBytesPerSecText()
