@@ -29,6 +29,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -466,22 +467,13 @@ fun ResultProjectLayout(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                //the installed check sits at the end of the title row, away from the icon
-                Row(
+                ProjectTitleHead(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    ProjectTitleHead(
-                        modifier = Modifier.weight(1f, fill = false),
-                        platform = platform,
-                        title = title,
-                        classes = classes,
-                    )
-                    if (isInstalled) {
-                        InstalledModBadge(size = 20.dp)
-                    }
-                }
+                    platform = platform,
+                    title = title,
+                    classes = classes,
+                    installed = isInstalled,
+                )
 
                 Row(
                     modifier = Modifier
@@ -628,6 +620,7 @@ fun ProjectTitleHead(
     platform: Platform,
     title: String,
     classes: PlatformClasses? = null,
+    installed: Boolean = false,
 ) {
     //标题栏、作者栏、平台标签
     Row(
@@ -637,10 +630,13 @@ fun ProjectTitleHead(
     ) {
         //标题栏
         MarqueeText(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f, fill = false),
             text = title,
             style = MaterialTheme.typography.titleSmall,
         )
+        //installed check sits right next to the name, e.g. "Sodium ✓"
+        if (installed) InstalledModBadge(size = 18.dp)
+        Spacer(Modifier.weight(1f))
         //资源的类别
         if (classes != null) {
             ClassesIdentifier(classes = classes)

@@ -38,6 +38,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -83,6 +84,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.movtery.layer_controller.utils.animateShapeAsState
 import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.game.versioninfo.MinecraftVersion
+import com.movtery.zalithlauncher.game.versioninfo.MinecraftVersions
 import com.movtery.zalithlauncher.game.download.addon.platform.Platform
 import com.movtery.zalithlauncher.game.download.addon.platform.PlatformDisplayLabel
 import com.movtery.zalithlauncher.game.download.addon.platform.PlatformFilterCode
@@ -149,6 +152,21 @@ fun SearchFilter(
                     Text(
                         text = item,
                         style = MaterialTheme.typography.labelMedium
+                    )
+                    val type = MinecraftVersions.allVersions.value
+                        .firstOrNull { it.version.id == item }?.type ?: MinecraftVersion.Type.Release
+                    val typeRes = when (type) {
+                        MinecraftVersion.Type.Release -> R.string.download_game_type_release
+                        MinecraftVersion.Type.Snapshot -> R.string.download_game_type_snapshot
+                        MinecraftVersion.Type.OldBeta -> R.string.download_game_type_old_beta
+                        MinecraftVersion.Type.OldAlpha -> R.string.download_game_type_old_alpha
+                        MinecraftVersion.Type.AprilFools -> R.string.download_game_type_april_fools
+                        MinecraftVersion.Type.Unknown -> R.string.download_game_type_old
+                    }
+                    Text(
+                        modifier = Modifier.alpha(0.6f),
+                        text = stringResource(typeRes),
+                        style = MaterialTheme.typography.labelSmall
                     )
                 },
                 onSuggestionClick = { item ->
@@ -407,14 +425,15 @@ private fun <E> SuggestionsText(
                 shape = RoundedCornerShape(
                     topStart = 0.dp, topEnd = 0.dp,
                     bottomStart = 16.0.dp, bottomEnd = 16.0.dp,
-                )
+                ),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
             ) {
-                Column(
-                    modifier = Modifier
-                        .heightIn(max = 220.dp)
-                        .verticalScroll(rememberScrollState(), flingBehavior = LenisFling)
+                //lazy: the full version list is hundreds of rows
+                LazyColumn(
+                    modifier = Modifier.heightIn(max = 260.dp),
+                    flingBehavior = LenisFling
                 ) {
-                    suggestions.forEach { item ->
+                    items(suggestions) { item ->
                         DropdownMenuItem(
                             text = {
                                 FlowRow(

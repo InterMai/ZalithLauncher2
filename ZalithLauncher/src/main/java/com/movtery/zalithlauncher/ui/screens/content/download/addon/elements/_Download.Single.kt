@@ -715,8 +715,10 @@ private fun AddonVersionDependencyItem(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 ProjectTitleHead(
+                    modifier = Modifier.fillMaxWidth(),
                     platform = platform,
                     title = title,
+                    installed = installed,
                 )
 
                 Column(
@@ -806,9 +808,6 @@ private fun AddonVersionDependencyItem(
 
                     ClassesIdentifier(classes)
 
-                    if (installed) {
-                        InstalledModBadge()
-                    }
                 }
             }
         }

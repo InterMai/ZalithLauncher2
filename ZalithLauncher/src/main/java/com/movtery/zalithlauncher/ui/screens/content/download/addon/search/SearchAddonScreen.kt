@@ -133,16 +133,15 @@ private class SearchScreenViewModel(
         currentSearchVersionJob?.cancel()
         currentSearchVersionJob = viewModelScope.launch {
             val allVersions = MinecraftVersions.allVersions.value
+            fun MinecraftVersion.allowed() =
+                //CurseForge只能使用正式版进行过滤
+                searchPlatform != Platform.CURSEFORGE || type == MinecraftVersion.Type.Release
             val result: List<String> = when {
-                version.isEmpty() -> popularVersions
-                allVersions.isEmpty() -> popularVersions.filter { ver ->
-                    ver.contains(version)
-                }.take(20) //仅展示20个搜索结果
-                else -> allVersions.filter {
-                    it.version.id.contains(version) &&
-                            //CurseForge只能使用正式版进行过滤
-                            (searchPlatform != Platform.CURSEFORGE || it.type == MinecraftVersion.Type.Release)
-                }.map { it.version.id }.take(20) //仅展示20个搜索结果
+                allVersions.isEmpty() -> popularVersions.filter { it.contains(version) }
+                //popular versions first, then every other version
+                else -> (popularVersions + allVersions.filter { it.allowed() }.map { it.version.id })
+                    .filter { it.contains(version) }
+                    .distinct()
             }
             withContext(Dispatchers.Main) {
                 _searchedVersions.update { result }
