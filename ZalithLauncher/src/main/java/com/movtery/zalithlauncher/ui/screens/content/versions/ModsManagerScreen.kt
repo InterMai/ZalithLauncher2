@@ -174,6 +174,9 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.apache.commons.io.FileUtils
 import java.io.File
+import com.movtery.zalithlauncher.game.version.mod.ModConflictDetector
+import com.movtery.zalithlauncher.game.version.mod.ModIssue
+import com.movtery.zalithlauncher.ui.components.SimpleAlertDialog
 import java.util.*
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.resume
@@ -359,6 +362,21 @@ private class ModsManageViewModel(
             selectedMods.removeAll(it)
         }
         checkCanUpdate()
+    }
+
+    /** all compatibility problems of the enabled mods */
+    var issues by mutableStateOf<List<ModIssue>>(emptyList())
+        private set
+
+    /** static metadata check: missing or wrong dependencies, declared breaks, duplicates, wrong loader/Minecraft */
+    fun runConflictCheck(minecraft: String, modLoader: ModLoader) {
+        viewModelScope.launch {
+            val mods = allMods
+            val found = ModConflictDetector.detect(mods.map { it.localMod }, minecraft, modLoader)
+            val byMod = found.groupBy { it.mod }
+            mods.forEach { it.updateIssues(byMod[it.localMod] ?: emptyList()) }
+            issues = found
+        }
     }
 
     /** 正在检查所有模组的更新 */
@@ -657,6 +675,24 @@ fun ModsManagerScreen(
     ) { isVisible ->
         val viewModel = rememberModsManageViewModel(version, modsDir)
         val updaterViewModel = rememberModsUpdaterViewModel(version, modsDir)
+        var showIssues by remember { mutableStateOf(false) }
+
+        //re-check whenever the mod list is (re)loaded
+        LaunchedEffect(viewModel.allMods) {
+            val info = version.getVersionInfo()
+            if (info != null && hasModLoader && viewModel.allMods.isNotEmpty()) {
+                viewModel.runConflictCheck(info.minecraftVersion, info.primaryLoader?.loader ?: ModLoader.UNKNOWN)
+            }
+        }
+
+        if (showIssues) {
+            SimpleAlertDialog(
+                title = stringResource(R.string.mods_issues_title, viewModel.issues.size),
+                text = if (viewModel.issues.isEmpty()) stringResource(R.string.mods_issues_none)
+                else viewModel.issues.map { "• " + modIssueText(it) }.joinToString("\n"),
+                onDismiss = { showIssues = false }
+            )
+        }
 
         //页面创建时，检查一次模组数量，如果不同，则说明有增删
         //可自动刷新一次模组列表
@@ -757,6 +793,8 @@ fun ModsManagerScreen(
                     isAscending = MiscSettings.modsSortAscending.state,
                     onToggleSortOrder = { viewModel.updateSortOrder(context) },
                     hasModLoader = hasModLoader,
+                    issuesCount = viewModel.issues.size,
+                    onShowIssues = { showIssues = true },
                     checkingUpdates = viewModel.checkingUpdates,
                     updatesCount = viewModel.updatesCount,
                     onCheckUpdates = {
@@ -896,6 +934,8 @@ private fun ModsActionsHeader(
     isAscending: Boolean,
     onToggleSortOrder: () -> Unit,
     hasModLoader: Boolean,
+    issuesCount: Int,
+    onShowIssues: () -> Unit,
     checkingUpdates: Boolean,
     updatesCount: Int?,
     onCheckUpdates: () -> Unit,
@@ -1017,6 +1057,21 @@ private fun ModsActionsHeader(
                 )
 
                 if (hasModLoader) {
+                    //compatibility detector: lights up when the metadata says the game would not start
+                    IconButton(onClick = onShowIssues, enabled = enabled) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_warning_filled),
+                            tint = if (issuesCount > 0) MaterialTheme.colorScheme.error else LocalContentColor.current.copy(alpha = 0.5f),
+                            contentDescription = stringResource(R.string.mods_check_compat)
+                        )
+                    }
+                    if (issuesCount > 0) {
+                        Text(
+                            text = "$issuesCount",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
                     //check every mod for a newer version; shows how many were found
                     IconButton(
                         onClick = onCheckUpdates,
@@ -1299,8 +1354,16 @@ private fun ModItemLayout(
         onClick = onClick,
         shape = shape,
         //a mod with a newer version gets a tinted card
-        color = if (mod.updateAvailable) MaterialTheme.colorScheme.tertiaryContainer else itemColor,
-        contentColor = if (mod.updateAvailable) MaterialTheme.colorScheme.onTertiaryContainer else itemContentColor,
+        color = when {
+            mod.issues.isNotEmpty() -> MaterialTheme.colorScheme.errorContainer
+            mod.updateAvailable -> MaterialTheme.colorScheme.tertiaryContainer
+            else -> itemColor
+        },
+        contentColor = when {
+            mod.issues.isNotEmpty() -> MaterialTheme.colorScheme.onErrorContainer
+            mod.updateAvailable -> MaterialTheme.colorScheme.onTertiaryContainer
+            else -> itemContentColor
+        },
     ) {
         Row(
             modifier = Modifier.padding(all = 8.dp),
@@ -1379,6 +1442,17 @@ private fun ModItemLayout(
                                     textDecoration = titleDecoration,
                                     fontStyle = titleStyle,
                                 )
+
+                                if (mod.issues.isNotEmpty()) {
+                                    Icon(
+                                        modifier = Modifier
+                                            .padding(start = 6.dp)
+                                            .size(18.dp),
+                                        painter = painterResource(R.drawable.ic_warning_filled),
+                                        tint = MaterialTheme.colorScheme.error,
+                                        contentDescription = stringResource(R.string.mods_check_compat)
+                                    )
+                                }
 
                                 if (mod.updateAvailable) {
                                     Icon(
@@ -1644,3 +1718,17 @@ private fun LocalModInfoTooltip(
     }
 }
 
+
+
+@Composable
+private fun modIssueText(issue: ModIssue): String {
+    val name = issue.mod.name
+    return when (issue) {
+        is ModIssue.MissingDependency -> stringResource(R.string.mods_issue_missing, name, issue.dependency)
+        is ModIssue.WrongDependencyVersion -> stringResource(R.string.mods_issue_dep_version, name, issue.dependency, issue.required, issue.installed)
+        is ModIssue.Breaks -> stringResource(R.string.mods_issue_breaks, name, issue.other)
+        is ModIssue.Duplicate -> stringResource(R.string.mods_issue_duplicate, name, issue.id)
+        is ModIssue.WrongMinecraft -> stringResource(R.string.mods_issue_minecraft, name, issue.required)
+        is ModIssue.WrongLoader -> stringResource(R.string.mods_issue_loader, name, issue.modLoader, issue.gameLoader)
+    }
+}

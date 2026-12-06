@@ -72,6 +72,14 @@ class RemoteMod(
     var mcMod: AddonProjectInfo? by mutableStateOf(null)
         private set
 
+    /** compatibility problems found by [ModConflictDetector] for this mod */
+    var issues: List<ModIssue> by mutableStateOf(emptyList())
+        private set
+
+    fun updateIssues(list: List<ModIssue>) {
+        issues = list
+    }
+
     /** 平台上存在适配当前版本的更新 */
     var updateAvailable: Boolean by mutableStateOf(false)
         private set

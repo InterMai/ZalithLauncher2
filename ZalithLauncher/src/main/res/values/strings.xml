@@ -1628,6 +1628,15 @@
     <!-- Toast shown when every installed mod is already up to date -->
     <string name="mods_check_updates">Check for updates</string>
     <string name="content_update_all">Update all</string>
+    <string name="mods_check_compat">Compatibility problems</string>
+    <string name="mods_issues_title">Possible problems (%1$d)</string>
+    <string name="mods_issues_none">No compatibility problems found in the mod files.</string>
+    <string name="mods_issue_missing">%1$s needs %2$s, which is not installed</string>
+    <string name="mods_issue_dep_version">%1$s needs %2$s %3$s, but %4$s is installed</string>
+    <string name="mods_issue_breaks">%1$s is incompatible with the installed mod %2$s</string>
+    <string name="mods_issue_duplicate">%1$s: another file uses the same mod ID (%2$s)</string>
+    <string name="mods_issue_minecraft">%1$s needs Minecraft %2$s</string>
+    <string name="mods_issue_loader">%1$s is a %2$s mod, but this version runs %3$s</string>
     <string name="mods_update_available">Update available</string>
     <string name="mods_update_no_mods_update">All mods are already up to date, no update needed</string>
     <!-- Download progress during a mod update; %1$d done, %2$d total files, %3$s downloaded size -->
