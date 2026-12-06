@@ -18,6 +18,8 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import com.movtery.zalithlauncher.ui.screens.content.elements.CategorySideBar
+import com.movtery.zalithlauncher.ui.screens.navigateOnce
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -196,105 +198,123 @@ fun LauncherScreen(
             if (!isVisible) dragState.onDragCancel()
         }
 
-        BoxWithConstraints(
-            modifier = Modifier
-                .fillMaxSize()
-                .onGloballyPositioned { coordinates ->
-                    dragState.parentOrigin = coordinates.positionInRoot()
-                }
-        ) {
-            val parentWidthPx = constraints.maxWidth.toFloat()
-            dragState.parentWidthPx = parentWidthPx
-            dragState.outerPaddingPx = with(LocalDensity.current) { ActionMenuOuterPadding.toPx() }
-            dragState.menuSpanPx = parentWidthPx * (ActionMenuWeight / (ActionMenuWeight + ContentWeight))
-
-            //拖拽期间以预览侧为准
-            val effectiveSide = dragState.previewSide ?: dockedSide
-
-            //卡片尺寸与停泊槽内容区保持一致
-            val cardWidth = maxWidth * (ActionMenuWeight / (ActionMenuWeight + ContentWeight)) - ActionMenuOuterPadding
-            val cardHeight = maxHeight - ActionMenuOuterPadding * 2
-
-            val toAccountManageScreen: () -> Unit = {
-                backStackViewModel.mainScreen.navigateTo(
-                    screenKey = NormalNavKey.AccountManager(FirstLoginMenu.NONE)
-                )
-            }
-            val toVersionManageScreen: () -> Unit = {
-                backStackViewModel.mainScreen.removeAndNavigateTo(
-                    remove = NestedNavKey.VersionSettings::class,
-                    screenKey = NormalNavKey.VersionsManager
-                )
-            }
-            val toVersionSettingsScreen: () -> Unit = {
-                VersionsManager.currentVersion.value?.let { version ->
-                    navigateToVersions(version)
-                }
-            }
-
-            // 内容区域
-            Row(modifier = Modifier.fillMaxSize()) {
-                // ActionMenu 对接到了 Start，留出空位
-                if (dockedSide == ActionMenuSide.START) {
-                    Spacer(modifier = Modifier.weight(ActionMenuWeight))
-                }
-
-                if (dockedSide != ActionMenuSide.CENTER) CompositionLocalProvider(
-                    LocalUriHandler provides object : UriHandler {
-                        override fun openUri(uri: String) {
-                            onOpenLink(uri)
-                        }
+        Row(modifier = Modifier.fillMaxSize()) {
+            //every settings tab one tap away; opens Settings on that tab
+            CategorySideBar(
+                items = settingsCategoryItems,
+                isSelected = { false },
+                onSelect = { item ->
+                    backStackViewModel.mainScreen.removeAndNavigateTo(
+                        removes = backStackViewModel.clearBeforeNavKeys,
+                        screenKey = backStackViewModel.settingsScreen
+                    )
+                    backStackViewModel.settingsScreen.backStack.navigateOnce(item.key)
+                },
+                modifier = Modifier
+                    .padding(start = 8.dp)
+                    .animated(rememberAnimatedContext(isVisible = isVisible), from = AnimatedDirection.Left)
+            )
+            BoxWithConstraints(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .onGloballyPositioned { coordinates ->
+                        dragState.parentOrigin = coordinates.positionInRoot()
                     }
-                ) {
-                    ContentMenu(
-                        modifier = Modifier
-                            .guideNode(
-                                key = GuideKeys.Main.Step.CardTip,
-                                holeShape = RectangleShape
-                            )
-                            .weight(ContentWeight)
-                            .offset { IntOffset(x = dragState.previewShift.value.roundToInt(), y = 0) },
-                        isVisible = isVisible,
-                        onLaunchGame = { version ->
-                            onLaunchGame(version)
-                        },
-                        onQuickPlayServer = onQuickPlayServer,
-                        onOpenVersionSettings = navigateToVersions
+            ) {
+                val parentWidthPx = constraints.maxWidth.toFloat()
+                dragState.parentWidthPx = parentWidthPx
+                dragState.outerPaddingPx = with(LocalDensity.current) { ActionMenuOuterPadding.toPx() }
+                dragState.menuSpanPx = parentWidthPx * (ActionMenuWeight / (ActionMenuWeight + ContentWeight))
+
+                //拖拽期间以预览侧为准
+                val effectiveSide = dragState.previewSide ?: dockedSide
+
+                //卡片尺寸与停泊槽内容区保持一致
+                val cardWidth = maxWidth * (ActionMenuWeight / (ActionMenuWeight + ContentWeight)) - ActionMenuOuterPadding
+                val cardHeight = maxHeight - ActionMenuOuterPadding * 2
+
+                val toAccountManageScreen: () -> Unit = {
+                    backStackViewModel.mainScreen.navigateTo(
+                        screenKey = NormalNavKey.AccountManager(FirstLoginMenu.NONE)
                     )
                 }
-
-                // ActionMenu 对接到了 End，留出空位
-                if (dockedSide == ActionMenuSide.END) {
-                    Spacer(modifier = Modifier.weight(ActionMenuWeight))
+                val toVersionManageScreen: () -> Unit = {
+                    backStackViewModel.mainScreen.removeAndNavigateTo(
+                        remove = NestedNavKey.VersionSettings::class,
+                        screenKey = NormalNavKey.VersionsManager
+                    )
                 }
-            }
+                val toVersionSettingsScreen: () -> Unit = {
+                    VersionsManager.currentVersion.value?.let { version ->
+                        navigateToVersions(version)
+                    }
+                }
 
-            CompositionLocalProvider(LocalActionMenuDrag provides dragState) {
-                Box(
-                    modifier = Modifier
-                        .offset {
-                            val translation = if (dragState.floating) {
-                                dragState.cardPosition
-                            } else {
-                                dragState.landingOf(effectiveSide) + dragState.settleOffset.value
+                // 内容区域
+                Row(modifier = Modifier.fillMaxSize()) {
+                    // ActionMenu 对接到了 Start，留出空位
+                    if (dockedSide == ActionMenuSide.START) {
+                        Spacer(modifier = Modifier.weight(ActionMenuWeight))
+                    }
+
+                    if (dockedSide != ActionMenuSide.CENTER) CompositionLocalProvider(
+                        LocalUriHandler provides object : UriHandler {
+                            override fun openUri(uri: String) {
+                                onOpenLink(uri)
                             }
-                            val x = if (isRtl) parentWidthPx - cardWidth.toPx() - translation.x else translation.x
-                            IntOffset(x.roundToInt(), translation.y.roundToInt())
                         }
-                        .size(cardWidth, cardHeight)
-                ) {
-                    ActionMenu(
-                        modifier = Modifier.fillMaxSize(),
-                        isVisible = isVisible,
-                        dockedSide = dockedSide,
-                        onLaunchGame = onLaunchGame,
-                        onShareLog = onShareLog,
-                        swapDirection = if (dockedSide == ActionMenuSide.END) AnimatedDirection.Right else AnimatedDirection.Left,
-                        pickUpScale = { dragState.scale },
-                        toAccountManageScreen = toAccountManageScreen,
-                        toVersionManageScreen = toVersionManageScreen,
-                        toVersionSettingsScreen = toVersionSettingsScreen
-                    )
+                    ) {
+                        ContentMenu(
+                            modifier = Modifier
+                                .guideNode(
+                                    key = GuideKeys.Main.Step.CardTip,
+                                    holeShape = RectangleShape
+                                )
+                                .weight(ContentWeight)
+                                .offset { IntOffset(x = dragState.previewShift.value.roundToInt(), y = 0) },
+                            isVisible = isVisible,
+                            onLaunchGame = { version ->
+                                onLaunchGame(version)
+                            },
+                            onQuickPlayServer = onQuickPlayServer,
+                            onOpenVersionSettings = navigateToVersions
+                        )
+                    }
+
+                    // ActionMenu 对接到了 End，留出空位
+                    if (dockedSide == ActionMenuSide.END) {
+                        Spacer(modifier = Modifier.weight(ActionMenuWeight))
+                    }
+                }
+
+                CompositionLocalProvider(LocalActionMenuDrag provides dragState) {
+                    Box(
+                        modifier = Modifier
+                            .offset {
+                                val translation = if (dragState.floating) {
+                                    dragState.cardPosition
+                                } else {
+                                    dragState.landingOf(effectiveSide) + dragState.settleOffset.value
+                                }
+                                val x = if (isRtl) parentWidthPx - cardWidth.toPx() - translation.x else translation.x
+                                IntOffset(x.roundToInt(), translation.y.roundToInt())
+                            }
+                            .size(cardWidth, cardHeight)
+                    ) {
+                        ActionMenu(
+                            modifier = Modifier.fillMaxSize(),
+                            isVisible = isVisible,
+                            dockedSide = dockedSide,
+                            onLaunchGame = onLaunchGame,
+                            onShareLog = onShareLog,
+                            swapDirection = if (dockedSide == ActionMenuSide.END) AnimatedDirection.Right else AnimatedDirection.Left,
+                            pickUpScale = { dragState.scale },
+                            toAccountManageScreen = toAccountManageScreen,
+                            toVersionManageScreen = toVersionManageScreen,
+                            toVersionSettingsScreen = toVersionSettingsScreen
+                        )
+                    }
                 }
             }
         }

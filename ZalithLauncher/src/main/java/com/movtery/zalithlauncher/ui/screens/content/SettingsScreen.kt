@@ -110,6 +110,9 @@ fun SettingsScreen(
     }
 }
 
+//the home screen shows the same tabs in its own side menu
+internal val settingsCategoryItems get() = settingItems
+
 private val settingItems = listOf(
     CategoryItem(NormalNavKey.Settings.Renderer, { CategoryIcon(R.drawable.ic_video_settings, R.string.settings_tab_renderer) }, R.string.settings_tab_renderer),
     CategoryItem(NormalNavKey.Settings.Game, { CategoryIcon(R.drawable.ic_rocket_launch_filled, R.string.settings_tab_game) }, R.string.settings_tab_game),
