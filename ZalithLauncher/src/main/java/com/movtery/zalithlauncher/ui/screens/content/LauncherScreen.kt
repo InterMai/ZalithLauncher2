@@ -18,7 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
-import com.movtery.zalithlauncher.ui.screens.content.elements.CategorySideBar
+import com.movtery.zalithlauncher.ui.screens.content.elements.IconRail
 import com.movtery.zalithlauncher.ui.screens.navigateOnce
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.TextStyle
@@ -207,15 +207,9 @@ fun LauncherScreen(
                     .padding(start = 8.dp)
                     .animated(rememberAnimatedContext(isVisible = isVisible), from = AnimatedDirection.Left)
             ) {
-                Text(
-                    modifier = Modifier.padding(start = 12.dp, top = 12.dp),
-                    text = "Zalith Launcher",
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1
-                )
-                CategorySideBar(
+                IconRail(
                     items = settingsCategoryItems,
-                    isSelected = { false },
+                    homeLabel = stringResource(R.string.home_rail_home),
                     onSelect = { item ->
                         backStackViewModel.mainScreen.removeAndNavigateTo(
                             removes = backStackViewModel.clearBeforeNavKeys,

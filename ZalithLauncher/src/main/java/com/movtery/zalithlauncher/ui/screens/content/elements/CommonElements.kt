@@ -232,6 +232,59 @@ fun CategorySideBar(
     }
 }
 
+/** Icon-only rail: the active item (Home) shows its label, the others are icon tiles */
+@Composable
+fun IconRail(
+    items: List<CategoryItem>,
+    homeLabel: String,
+    onSelect: (CategoryItem) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val scrollState = rememberScrollState()
+    Column(
+        modifier = modifier
+            .width(72.dp)
+            .fadeEdge(scrollState)
+            .verticalScroll(scrollState, flingBehavior = LenisFling)
+            .padding(vertical = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .clip(MaterialTheme.shapes.large)
+                .background(MaterialTheme.colorScheme.primaryContainer)
+                .padding(horizontal = 10.dp, vertical = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_home_filled),
+                contentDescription = homeLabel,
+                modifier = Modifier.size(24.dp),
+                tint = MaterialTheme.colorScheme.onPrimaryContainer
+            )
+            Text(
+                text = homeLabel,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                maxLines = 1
+            )
+        }
+        items.forEach { item ->
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(cardColor(false))
+                    .selectable(selected = false, role = Role.Tab) { onSelect(item) },
+                contentAlignment = Alignment.Center
+            ) {
+                CompositionLocalProvider(LocalContentColor provides onCardColor()) { item.icon() }
+            }
+        }
+    }
+}
+
 /**
  * 排序方式枚举
  */

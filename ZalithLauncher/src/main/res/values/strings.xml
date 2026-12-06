@@ -1352,6 +1352,7 @@
     <!-- Label for an invalid version in the version list and the launcher version selector -->
     <string name="versions_manage_invalid">Invalid version</string>
     <!-- Menu item to add this version as a card on the home screen -->
+    <string name="home_rail_home">Home</string>
     <string name="home_add_version_card">Add card to Home screen</string>
     <!-- Status text on a home screen version card whose version was deleted -->
     <string name="home_version_card_deleted">Version deleted</string>
