@@ -398,6 +398,9 @@ fun ResourcePackManageScreen(
                             viewModel.updateChecker.check(checkScope, viewModel.allPacks.map { it.file }, mc)
                         }
                     },
+                    onUpdateAll = {
+                        viewModel.updateChecker.updateAll(checkScope, viewModel.allPacks.map { it.file }) { viewModel.refresh() }
+                    },
                     submitError = submitError,
                     enabled = viewModel.packState is LoadingState.None,
                 )
@@ -460,6 +463,7 @@ private fun ResourcePackHeader(
     onRefresh: () -> Unit,
     updateChecker: ContentUpdateChecker,
     onCheckUpdates: () -> Unit,
+    onUpdateAll: () -> Unit,
     submitError: (ErrorViewModel.ThrowableMessage) -> Unit,
     inputFieldColor: Color = itemColor(),
     inputFieldContentColor: Color = onItemColor(),
@@ -616,7 +620,7 @@ private fun ResourcePackHeader(
                         enabled = enabled,
                     )
 
-                    UpdateCheckButton(updateChecker, enabled, onCheckUpdates)
+                    UpdateCheckButton(updateChecker, enabled, onCheckUpdates, onUpdateAll)
 
                     IconButton(
                         onClick = onRefresh,

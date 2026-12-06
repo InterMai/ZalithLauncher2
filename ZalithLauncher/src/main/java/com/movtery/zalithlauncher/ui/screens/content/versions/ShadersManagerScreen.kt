@@ -392,6 +392,9 @@ fun ShadersManagerScreen(
                             viewModel.updateChecker.check(checkScope, viewModel.allShaders.map { it.file }, mc)
                         }
                     },
+                    onUpdateAll = {
+                        viewModel.updateChecker.updateAll(checkScope, viewModel.allShaders.map { it.file }) { viewModel.refresh() }
+                    },
                     submitError = submitError,
                     enabled = viewModel.shadersState is LoadingState.None,
                 )
@@ -452,6 +455,9 @@ private fun ShadersActionsHeader(
     onClearFilesSelected: () -> Unit,
     swapToDownload: () -> Unit,
     refresh: () -> Unit,
+    updateChecker: ContentUpdateChecker,
+    onCheckUpdates: () -> Unit,
+    onUpdateAll: () -> Unit,
     submitError: (ErrorViewModel.ThrowableMessage) -> Unit,
     inputFieldColor: Color = itemColor(),
     inputFieldContentColor: Color = onItemColor(),
@@ -595,7 +601,7 @@ private fun ShadersActionsHeader(
                         enabled = enabled,
                     )
 
-                    UpdateCheckButton(updateChecker, enabled, onCheckUpdates)
+                    UpdateCheckButton(updateChecker, enabled, onCheckUpdates, onUpdateAll)
 
                     IconButton(
                         onClick = refresh,

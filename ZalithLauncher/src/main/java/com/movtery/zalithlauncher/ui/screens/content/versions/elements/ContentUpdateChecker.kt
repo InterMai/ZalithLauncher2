@@ -17,7 +17,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.game.download.addon.platform.PlatformVersion
 import com.movtery.zalithlauncher.game.download.addon.platform.getVersionByLocalFile
+import com.movtery.zalithlauncher.game.download.addon.platform.mcim.mapMCIMMirrorUrls
+import com.movtery.zalithlauncher.utils.network.downloadFileFromSources
+import org.apache.commons.io.FileUtils
 import com.movtery.zalithlauncher.game.download.addon.platform.getVersions
 import com.movtery.zalithlauncher.ui.components.IconButton
 import com.movtery.zalithlauncher.utils.file.calculateFileSha1
@@ -41,8 +45,12 @@ private const val TAG = "ContentUpdateChecker"
  */
 class ContentUpdateChecker {
     private val updates = mutableStateMapOf<String, Boolean>()
+    private val candidates = java.util.concurrent.ConcurrentHashMap<String, PlatformVersion>()
 
     var checking by mutableStateOf(false)
+        private set
+
+    var updating by mutableStateOf(false)
         private set
 
     /** number of files with an update, null until a check has finished */
@@ -60,7 +68,9 @@ class ContentUpdateChecker {
                 files.map { file ->
                     async(Dispatchers.IO) {
                         gate.withPermit {
-                            updates[file.absolutePath] = hasNewerVersion(file, minecraft)
+                            val newer = findNewerVersion(file, minecraft)
+                            if (newer != null) candidates[file.absolutePath] = newer else candidates.remove(file.absolutePath)
+                            updates[file.absolutePath] = newer != null
                         }
                     }
                 }.forEach { it.await() }
@@ -71,19 +81,62 @@ class ContentUpdateChecker {
             }
         }
     }
+
+    /** Download the newest version of every flagged file, then replace the old file. [onDone] runs afterwards (refresh the list). */
+    fun updateAll(scope: CoroutineScope, files: List<File>, onDone: () -> Unit) {
+        if (checking || updating) return
+        scope.launch {
+            updating = true
+            try {
+                files.filter { hasUpdate(it) }.forEach { file ->
+                    val version = candidates[file.absolutePath] ?: return@forEach
+                    val ok = runCatching {
+                        withContext(Dispatchers.IO) {
+                            version.initFile(version.platformProjectId())
+                            val dir = file.parentFile ?: return@withContext
+                            val tmp = File(dir, "${version.platformFileName()}.zl-update")
+                            downloadFileFromSources(
+                                urls = version.platformDownloadUrl().mapMCIMMirrorUrls(),
+                                outputFile = tmp,
+                                sha1 = version.platformSha1()
+                            )
+                            //the old file goes only after the new one is complete and verified
+                            FileUtils.deleteQuietly(file)
+                            tmp.copyTo(File(dir, version.platformFileName()), overwrite = true)
+                            tmp.delete()
+                        }
+                    }.onFailure {
+                        if (it is CancellationException) throw it
+                        Logger.warning(TAG, "Failed to update ${file.name}", it)
+                    }.isSuccess
+                    if (ok) {
+                        updates.remove(file.absolutePath)
+                        candidates.remove(file.absolutePath)
+                    }
+                }
+                count = files.count { hasUpdate(it) }
+            } catch (_: CancellationException) {
+            } finally {
+                updating = false
+                onDone()
+            }
+        }
+    }
 }
 
-private suspend fun hasNewerVersion(file: File, minecraft: String): Boolean = withContext(Dispatchers.IO) {
+private suspend fun findNewerVersion(file: File, minecraft: String): PlatformVersion? = withContext(Dispatchers.IO) {
     runCatching {
-        val current = getVersionByLocalFile(file, calculateFileSha1(file)) ?: return@runCatching false
+        val current = getVersionByLocalFile(file, calculateFileSha1(file)) ?: return@runCatching null
         val versions = getVersions(current.platformProjectId(), current.platform())
         val published = versions.firstOrNull { it.platformId() == current.platformId() }
             ?.platformDatePublished() ?: current.platformDatePublished()
-        versions.any { minecraft in it.platformGameVersion() && it.platformDatePublished() > published }
+        versions
+            .filter { minecraft in it.platformGameVersion() && it.platformDatePublished() > published }
+            .maxByOrNull { it.platformDatePublished() }
     }.onFailure {
         if (it is CancellationException) throw it
         Logger.warning(TAG, "Failed to check updates for ${file.name}", it)
-    }.getOrDefault(false)
+    }.getOrNull()
 }
 
 /** Toolbar button: runs the check, spins while checking, shows how many updates were found */
@@ -91,12 +144,13 @@ private suspend fun hasNewerVersion(file: File, minecraft: String): Boolean = wi
 fun UpdateCheckButton(
     checker: ContentUpdateChecker,
     enabled: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onUpdateAll: () -> Unit
 ) {
     val found = checker.count ?: 0
     IconButton(
         onClick = onClick,
-        enabled = enabled && !checker.checking
+        enabled = enabled && !checker.checking && !checker.updating
     ) {
         if (checker.checking) {
             CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
@@ -114,6 +168,21 @@ fun UpdateCheckButton(
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.tertiary
         )
+        //one tap: download every newer version and replace the old files
+        IconButton(
+            onClick = onUpdateAll,
+            enabled = enabled && !checker.updating
+        ) {
+            if (checker.updating) {
+                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+            } else {
+                Icon(
+                    painter = painterResource(R.drawable.ic_download_2_filled),
+                    tint = MaterialTheme.colorScheme.tertiary,
+                    contentDescription = stringResource(R.string.content_update_all)
+                )
+            }
+        }
     }
 }
 
