@@ -51,7 +51,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -229,60 +228,6 @@ fun CategorySideBar(
                     }
                 }
             }
-        }
-    }
-}
-
-/** Icon-only rail: the active entry (Home when [selected] is null) shows its label, the others are icon tiles */
-@Composable
-fun IconRail(
-    items: List<CategoryItem>,
-    selected: TitledNavKey?,
-    homeLabel: String,
-    onHome: () -> Unit,
-    onSelect: (CategoryItem) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val scrollState = rememberScrollState()
-    @Composable
-    fun Entry(active: Boolean, label: String, onClick: () -> Unit, icon: @Composable () -> Unit) {
-        val bg by animateColorAsState(
-            if (active) MaterialTheme.colorScheme.primaryContainer else cardColor(false)
-        )
-        val fg = if (active) MaterialTheme.colorScheme.onPrimaryContainer else onCardColor()
-        Column(
-            modifier = Modifier
-                .clip(MaterialTheme.shapes.large)
-                .background(bg)
-                .selectable(selected = active, role = Role.Tab, onClick = onClick)
-                .heightIn(min = 44.dp)
-                .widthIn(min = 44.dp)
-                .padding(horizontal = 8.dp, vertical = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            CompositionLocalProvider(LocalContentColor provides fg) { icon() }
-            if (active) Text(text = label, style = MaterialTheme.typography.labelSmall, color = fg, maxLines = 1)
-        }
-    }
-    Column(
-        modifier = modifier
-            .width(72.dp)
-            .fadeEdge(scrollState)
-            .verticalScroll(scrollState, flingBehavior = LenisFling)
-            .padding(vertical = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Entry(selected == null, homeLabel, onHome) {
-            Icon(
-                painter = painterResource(R.drawable.ic_home_filled),
-                contentDescription = homeLabel,
-                modifier = Modifier.size(24.dp)
-            )
-        }
-        items.forEach { item ->
-            Entry(selected == item.key, stringResource(item.textRes), { onSelect(item) }, item.icon)
         }
     }
 }

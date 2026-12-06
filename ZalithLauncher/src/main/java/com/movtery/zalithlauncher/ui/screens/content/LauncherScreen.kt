@@ -18,8 +18,6 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
-import com.movtery.zalithlauncher.ui.screens.content.elements.IconRail
-import com.movtery.zalithlauncher.ui.screens.navigateOnce
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -67,7 +65,6 @@ import com.movtery.zalithlauncher.ui.components.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalDivider
 import android.widget.Toast
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.runtime.rememberCoroutineScope
@@ -199,135 +196,105 @@ fun LauncherScreen(
             if (!isVisible) dragState.onDragCancel()
         }
 
-        Row(modifier = Modifier.fillMaxSize()) {
-            //every settings tab one tap away; opens Settings on that tab
-            Column(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .padding(start = 8.dp)
-                    .animated(rememberAnimatedContext(isVisible = isVisible), from = AnimatedDirection.Left)
-            ) {
-                IconRail(
-                    items = settingsCategoryItems,
-                    selected = null,
-                    homeLabel = stringResource(R.string.home_rail_home),
-                    onHome = {},
-                    onSelect = { item ->
-                        backStackViewModel.mainScreen.removeAndNavigateTo(
-                            removes = backStackViewModel.clearBeforeNavKeys,
-                            screenKey = backStackViewModel.settingsScreen
-                        )
-                        backStackViewModel.settingsScreen.backStack.navigateOnce(item.key)
-                    },
-                    modifier = Modifier.weight(1f)
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxSize()
+                .onGloballyPositioned { coordinates ->
+                    dragState.parentOrigin = coordinates.positionInRoot()
+                }
+        ) {
+            val parentWidthPx = constraints.maxWidth.toFloat()
+            dragState.parentWidthPx = parentWidthPx
+            dragState.outerPaddingPx = with(LocalDensity.current) { ActionMenuOuterPadding.toPx() }
+            dragState.menuSpanPx = parentWidthPx * (ActionMenuWeight / (ActionMenuWeight + ContentWeight))
+
+            //拖拽期间以预览侧为准
+            val effectiveSide = dragState.previewSide ?: dockedSide
+
+            //卡片尺寸与停泊槽内容区保持一致
+            val cardWidth = maxWidth * (ActionMenuWeight / (ActionMenuWeight + ContentWeight)) - ActionMenuOuterPadding
+            val cardHeight = maxHeight - ActionMenuOuterPadding * 2
+
+            val toAccountManageScreen: () -> Unit = {
+                backStackViewModel.mainScreen.navigateTo(
+                    screenKey = NormalNavKey.AccountManager(FirstLoginMenu.NONE)
                 )
             }
-            VerticalDivider(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .padding(start = 8.dp, top = 8.dp, bottom = 8.dp)
-            )
-            BoxWithConstraints(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .onGloballyPositioned { coordinates ->
-                        dragState.parentOrigin = coordinates.positionInRoot()
-                    }
-            ) {
-                val parentWidthPx = constraints.maxWidth.toFloat()
-                dragState.parentWidthPx = parentWidthPx
-                dragState.outerPaddingPx = with(LocalDensity.current) { ActionMenuOuterPadding.toPx() }
-                dragState.menuSpanPx = parentWidthPx * (ActionMenuWeight / (ActionMenuWeight + ContentWeight))
-
-                //拖拽期间以预览侧为准
-                val effectiveSide = dragState.previewSide ?: dockedSide
-
-                //卡片尺寸与停泊槽内容区保持一致
-                val cardWidth = maxWidth * (ActionMenuWeight / (ActionMenuWeight + ContentWeight)) - ActionMenuOuterPadding
-                val cardHeight = maxHeight - ActionMenuOuterPadding * 2
-
-                val toAccountManageScreen: () -> Unit = {
-                    backStackViewModel.mainScreen.navigateTo(
-                        screenKey = NormalNavKey.AccountManager(FirstLoginMenu.NONE)
-                    )
+            val toVersionManageScreen: () -> Unit = {
+                backStackViewModel.mainScreen.removeAndNavigateTo(
+                    remove = NestedNavKey.VersionSettings::class,
+                    screenKey = NormalNavKey.VersionsManager
+                )
+            }
+            val toVersionSettingsScreen: () -> Unit = {
+                VersionsManager.currentVersion.value?.let { version ->
+                    navigateToVersions(version)
                 }
-                val toVersionManageScreen: () -> Unit = {
-                    backStackViewModel.mainScreen.removeAndNavigateTo(
-                        remove = NestedNavKey.VersionSettings::class,
-                        screenKey = NormalNavKey.VersionsManager
-                    )
-                }
-                val toVersionSettingsScreen: () -> Unit = {
-                    VersionsManager.currentVersion.value?.let { version ->
-                        navigateToVersions(version)
-                    }
+            }
+
+            // 内容区域
+            Row(modifier = Modifier.fillMaxSize()) {
+                // ActionMenu 对接到了 Start，留出空位
+                if (dockedSide == ActionMenuSide.START) {
+                    Spacer(modifier = Modifier.weight(ActionMenuWeight))
                 }
 
-                // 内容区域
-                Row(modifier = Modifier.fillMaxSize()) {
-                    // ActionMenu 对接到了 Start，留出空位
-                    if (dockedSide == ActionMenuSide.START) {
-                        Spacer(modifier = Modifier.weight(ActionMenuWeight))
-                    }
-
-                    if (dockedSide != ActionMenuSide.CENTER) CompositionLocalProvider(
-                        LocalUriHandler provides object : UriHandler {
-                            override fun openUri(uri: String) {
-                                onOpenLink(uri)
-                            }
+                if (dockedSide != ActionMenuSide.CENTER) CompositionLocalProvider(
+                    LocalUriHandler provides object : UriHandler {
+                        override fun openUri(uri: String) {
+                            onOpenLink(uri)
                         }
-                    ) {
-                        ContentMenu(
-                            modifier = Modifier
-                                .guideNode(
-                                    key = GuideKeys.Main.Step.CardTip,
-                                    holeShape = RectangleShape
-                                )
-                                .weight(ContentWeight)
-                                .offset { IntOffset(x = dragState.previewShift.value.roundToInt(), y = 0) },
-                            isVisible = isVisible,
-                            onLaunchGame = { version ->
-                                onLaunchGame(version)
-                            },
-                            onQuickPlayServer = onQuickPlayServer,
-                            onOpenVersionSettings = navigateToVersions
-                        )
                     }
-
-                    // ActionMenu 对接到了 End，留出空位
-                    if (dockedSide == ActionMenuSide.END) {
-                        Spacer(modifier = Modifier.weight(ActionMenuWeight))
-                    }
+                ) {
+                    ContentMenu(
+                        modifier = Modifier
+                            .guideNode(
+                                key = GuideKeys.Main.Step.CardTip,
+                                holeShape = RectangleShape
+                            )
+                            .weight(ContentWeight)
+                            .offset { IntOffset(x = dragState.previewShift.value.roundToInt(), y = 0) },
+                        isVisible = isVisible,
+                        onLaunchGame = { version ->
+                            onLaunchGame(version)
+                        },
+                        onQuickPlayServer = onQuickPlayServer,
+                        onOpenVersionSettings = navigateToVersions
+                    )
                 }
 
-                CompositionLocalProvider(LocalActionMenuDrag provides dragState) {
-                    Box(
-                        modifier = Modifier
-                            .offset {
-                                val translation = if (dragState.floating) {
-                                    dragState.cardPosition
-                                } else {
-                                    dragState.landingOf(effectiveSide) + dragState.settleOffset.value
-                                }
-                                val x = if (isRtl) parentWidthPx - cardWidth.toPx() - translation.x else translation.x
-                                IntOffset(x.roundToInt(), translation.y.roundToInt())
+                // ActionMenu 对接到了 End，留出空位
+                if (dockedSide == ActionMenuSide.END) {
+                    Spacer(modifier = Modifier.weight(ActionMenuWeight))
+                }
+            }
+
+            CompositionLocalProvider(LocalActionMenuDrag provides dragState) {
+                Box(
+                    modifier = Modifier
+                        .offset {
+                            val translation = if (dragState.floating) {
+                                dragState.cardPosition
+                            } else {
+                                dragState.landingOf(effectiveSide) + dragState.settleOffset.value
                             }
-                            .size(cardWidth, cardHeight)
-                    ) {
-                        ActionMenu(
-                            modifier = Modifier.fillMaxSize(),
-                            isVisible = isVisible,
-                            dockedSide = dockedSide,
-                            onLaunchGame = onLaunchGame,
-                            onShareLog = onShareLog,
-                            swapDirection = if (dockedSide == ActionMenuSide.END) AnimatedDirection.Right else AnimatedDirection.Left,
-                            pickUpScale = { dragState.scale },
-                            toAccountManageScreen = toAccountManageScreen,
-                            toVersionManageScreen = toVersionManageScreen,
-                            toVersionSettingsScreen = toVersionSettingsScreen
-                        )
-                    }
+                            val x = if (isRtl) parentWidthPx - cardWidth.toPx() - translation.x else translation.x
+                            IntOffset(x.roundToInt(), translation.y.roundToInt())
+                        }
+                        .size(cardWidth, cardHeight)
+                ) {
+                    ActionMenu(
+                        modifier = Modifier.fillMaxSize(),
+                        isVisible = isVisible,
+                        dockedSide = dockedSide,
+                        onLaunchGame = onLaunchGame,
+                        onShareLog = onShareLog,
+                        swapDirection = if (dockedSide == ActionMenuSide.END) AnimatedDirection.Right else AnimatedDirection.Left,
+                        pickUpScale = { dragState.scale },
+                        toAccountManageScreen = toAccountManageScreen,
+                        toVersionManageScreen = toVersionManageScreen,
+                        toVersionSettingsScreen = toVersionSettingsScreen
+                    )
                 }
             }
         }

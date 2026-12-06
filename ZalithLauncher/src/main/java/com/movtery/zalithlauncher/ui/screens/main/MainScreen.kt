@@ -328,18 +328,42 @@ private fun <E: TitledNavKey> TopBar(
                     }
                 }
             }
-            //fixed title, the same on every screen; festivals only replace it on home
-            Box(
+            val parentRes = mainScreenKey?.title
+            val childRes = (mainScreenKey as? BackStackNavKey<*>)?.currentKey?.title
+
+            Crossfade(
                 modifier = Modifier.constrainAs(title) {
                     centerVerticallyTo(parent)
                     start.linkTo(backCenter.end, margin = 16.dp)
-                }
-            ) {
+                },
+                targetState = parentRes to childRes
+            ) { (parent, child) ->
                 val style = MaterialTheme.typography.titleMedium
-                if (inLauncherScreen && festivals.isNotEmpty()) {
-                    FestivalTitleText(festivals = festivals, style = style, maxLines = 1)
+                val softWarp = false
+                val maxLines = 1
+
+                if (parent == null) {
+                    if (festivals.isNotEmpty()) {
+                        FestivalTitleText(
+                            festivals = festivals,
+                            style = style,
+                            maxLines = maxLines
+                        )
+                    }
                 } else {
-                    Text(text = "Zalith Launcher", style = style, maxLines = 1)
+                    val titleText = if (child != null) {
+                        androidText(parent, androidText(" - "), child)
+                    } else {
+                        parent
+                    }
+
+                    AndroidStringText(
+                        text = titleText,
+                        modifier = Modifier.maskReveal(),
+                        style = style,
+                        softWrap = softWarp,
+                        maxLines = maxLines
+                    )
                 }
             }
 
@@ -348,9 +372,13 @@ private fun <E: TitledNavKey> TopBar(
                     .constrainAs(endButtons) {
                         top.linkTo(parent.top)
                         bottom.linkTo(parent.bottom)
-                        //fixed: the buttons sit centered on every screen
-                        start.linkTo(parent.start)
-                        end.linkTo(parent.end)
+                        if (parentRes == null) {
+                            //home screen: the four buttons sit centered
+                            start.linkTo(parent.start)
+                            end.linkTo(parent.end)
+                        } else {
+                            end.linkTo(parent.end, margin = 12.dp)
+                        }
                     },
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)

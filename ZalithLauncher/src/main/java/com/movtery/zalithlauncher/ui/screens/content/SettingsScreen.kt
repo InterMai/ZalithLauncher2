@@ -18,7 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
-import com.movtery.zalithlauncher.ui.screens.content.elements.IconRail
+import com.movtery.zalithlauncher.ui.screens.content.elements.CategorySideBar
 import com.movtery.zalithlauncher.ui.components.LenisFling
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -92,8 +92,7 @@ fun SettingsScreen(
                 settingsScreenKey = backStackViewModel.settingsScreen.currentKey,
                 navigateTo = { settingKey ->
                     key.backStack.navigateOnce(settingKey)
-                },
-                toHome = { backStackViewModel.mainScreen.clearWith(NormalNavKey.LauncherMain) }
+                }
             )
             NavigationUI(
                 key = key,
@@ -111,9 +110,6 @@ fun SettingsScreen(
     }
 }
 
-//the home screen shows the same tabs in its own side menu
-internal val settingsCategoryItems get() = settingItems
-
 private val settingItems = listOf(
     CategoryItem(NormalNavKey.Settings.Renderer, { CategoryIcon(R.drawable.ic_video_settings, R.string.settings_tab_renderer) }, R.string.settings_tab_renderer),
     CategoryItem(NormalNavKey.Settings.Game, { CategoryIcon(R.drawable.ic_rocket_launch_filled, R.string.settings_tab_game) }, R.string.settings_tab_game),
@@ -130,16 +126,13 @@ private fun TabMenu(
     modifier: Modifier = Modifier,
     isVisible: Boolean,
     settingsScreenKey: TitledNavKey?,
-    navigateTo: (TitledNavKey) -> Unit,
-    toHome: () -> Unit
+    navigateTo: (TitledNavKey) -> Unit
 ) {
     val ctx = rememberAnimatedContext(isVisible = isVisible)
 
-    IconRail(
+    CategorySideBar(
         items = settingItems,
-        selected = settingsScreenKey,
-        homeLabel = stringResource(R.string.home_rail_home),
-        onHome = toHome,
+        isSelected = { settingsScreenKey == it.key },
         onSelect = { navigateTo(it.key) },
         modifier = modifier
             .padding(start = 8.dp)
