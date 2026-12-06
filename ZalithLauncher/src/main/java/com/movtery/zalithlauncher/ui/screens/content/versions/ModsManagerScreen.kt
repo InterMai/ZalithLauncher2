@@ -247,6 +247,7 @@ private class ModsManageViewModel(
             modsState = LoadingState.Loading
             selectedMods.clear() //清空所有已选择的模组
             canUpdate = false
+            updatesCount = null
 
             if (checkCount) modsCount.checkDir()
             try {
@@ -358,6 +359,45 @@ private class ModsManageViewModel(
             selectedMods.removeAll(it)
         }
         checkCanUpdate()
+    }
+
+    /** 正在检查所有模组的更新 */
+    var checkingUpdates by mutableStateOf(false)
+        private set
+    /** 检查得到的可更新模组数量，null 表示还没检查过 */
+    var updatesCount by mutableStateOf<Int?>(null)
+        private set
+
+    /** 检查所有模组是否有新版本，完成后自动选中可更新的模组 */
+    fun checkAllUpdates(minecraft: String, modLoader: ModLoader) {
+        if (checkingUpdates) return
+        viewModelScope.launch {
+            checkingUpdates = true
+            try {
+                val gate = Semaphore(5)
+                kotlinx.coroutines.coroutineScope {
+                    allMods.filter { it.localMod.checkRemote }.map { mod ->
+                        kotlinx.coroutines.async(Dispatchers.IO) {
+                            gate.acquire()
+                            try {
+                                mod.load(true)
+                                mod.checkUpdate(minecraft, modLoader)
+                            } finally {
+                                gate.release()
+                            }
+                        }
+                    }.forEach { it.await() }
+                }
+                val updatable = allMods.filter { it.updateAvailable }
+                updatesCount = updatable.size
+                selectedMods.clear()
+                selectedMods.addAll(updatable)
+                checkCanUpdate()
+            } catch (_: CancellationException) {
+            } finally {
+                checkingUpdates = false
+            }
+        }
     }
 
     fun checkCanUpdate() {
@@ -717,6 +757,17 @@ fun ModsManagerScreen(
                     isAscending = MiscSettings.modsSortAscending.state,
                     onToggleSortOrder = { viewModel.updateSortOrder(context) },
                     hasModLoader = hasModLoader,
+                    checkingUpdates = viewModel.checkingUpdates,
+                    updatesCount = viewModel.updatesCount,
+                    onCheckUpdates = {
+                        val info = version.getVersionInfo()
+                        if (info != null) {
+                            viewModel.checkAllUpdates(
+                                info.minecraftVersion,
+                                info.primaryLoader?.loader ?: ModLoader.UNKNOWN
+                            )
+                        }
+                    },
                     onUpdateMods = {
                         if (
                             updaterViewModel.modsUpdateOperation == ModsUpdateOperation.None &&
@@ -845,6 +896,9 @@ private fun ModsActionsHeader(
     isAscending: Boolean,
     onToggleSortOrder: () -> Unit,
     hasModLoader: Boolean,
+    checkingUpdates: Boolean,
+    updatesCount: Int?,
+    onCheckUpdates: () -> Unit,
     onUpdateMods: () -> Unit,
     modsDir: File,
     onDeleteAll: () -> Unit,
@@ -961,6 +1015,31 @@ private fun ModsActionsHeader(
                     singleLine = true,
                     enabled = enabled,
                 )
+
+                if (hasModLoader) {
+                    //check every mod for a newer version; shows how many were found
+                    IconButton(
+                        onClick = onCheckUpdates,
+                        enabled = enabled && !checkingUpdates,
+                    ) {
+                        if (checkingUpdates) {
+                            CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                        } else {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_update),
+                                tint = if ((updatesCount ?: 0) > 0) MaterialTheme.colorScheme.tertiary else LocalContentColor.current,
+                                contentDescription = stringResource(R.string.mods_check_updates)
+                            )
+                        }
+                    }
+                    if ((updatesCount ?: 0) > 0 && !checkingUpdates) {
+                        Text(
+                            text = "$updatesCount",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.tertiary
+                        )
+                    }
+                }
 
                 AnimatedVisibility(
                     modifier = Modifier.height(IntrinsicSize.Min),
@@ -1219,8 +1298,9 @@ private fun ModItemLayout(
             ),
         onClick = onClick,
         shape = shape,
-        color = itemColor,
-        contentColor = itemContentColor,
+        //a mod with a newer version gets a tinted card
+        color = if (mod.updateAvailable) MaterialTheme.colorScheme.tertiaryContainer else itemColor,
+        contentColor = if (mod.updateAvailable) MaterialTheme.colorScheme.onTertiaryContainer else itemContentColor,
     ) {
         Row(
             modifier = Modifier.padding(all = 8.dp),
@@ -1299,6 +1379,17 @@ private fun ModItemLayout(
                                     textDecoration = titleDecoration,
                                     fontStyle = titleStyle,
                                 )
+
+                                if (mod.updateAvailable) {
+                                    Icon(
+                                        modifier = Modifier
+                                            .padding(start = 6.dp)
+                                            .size(18.dp),
+                                        painter = painterResource(R.drawable.ic_update),
+                                        tint = MaterialTheme.colorScheme.tertiary,
+                                        contentDescription = stringResource(R.string.mods_update_available)
+                                    )
+                                }
 
                                 Row(
                                     modifier = Modifier

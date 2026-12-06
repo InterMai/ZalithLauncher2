@@ -21,6 +21,8 @@ package com.movtery.zalithlauncher.game.version.mod
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.movtery.zalithlauncher.game.addons.modloader.ModLoader
+import com.movtery.zalithlauncher.game.version.mod.update.ModData
 import com.movtery.zalithlauncher.game.download.addon.platform.Platform
 import com.movtery.zalithlauncher.game.download.addon.platform.PlatformClasses
 import com.movtery.zalithlauncher.game.download.addon.platform.PlatformVersion
@@ -69,6 +71,21 @@ class RemoteMod(
      */
     var mcMod: AddonProjectInfo? by mutableStateOf(null)
         private set
+
+    /** 平台上存在适配当前版本的更新 */
+    var updateAvailable: Boolean by mutableStateOf(false)
+        private set
+
+    /**
+     * 检查是否有新版本；需要先 [load] 得到项目信息
+     */
+    suspend fun checkUpdate(minecraft: String, modLoader: ModLoader) {
+        val file = remoteFile
+        val project = projectInfo
+        updateAvailable = if (file == null || project == null) false else {
+            ModData(localMod.file, file, project, mcMod).checkUpdate(minecraft, modLoader) != null
+        }
+    }
 
     /**
      * 是否已经加载过

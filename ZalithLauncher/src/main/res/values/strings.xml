@@ -1626,6 +1626,8 @@
     <!-- Progress message while one mod's data is synced; %s is the mod file name -->
     <string name="mods_update_task_loading">Syncing mod data: %s</string>
     <!-- Toast shown when every installed mod is already up to date -->
+    <string name="mods_check_updates">Check for updates</string>
+    <string name="mods_update_available">Update available</string>
     <string name="mods_update_no_mods_update">All mods are already up to date, no update needed</string>
     <!-- Download progress during a mod update; %1$d done, %2$d total files, %3$s downloaded size -->
     <string name="mods_update_updating">Updating all mods (%1$d/%2$d, %3$s)</string>
